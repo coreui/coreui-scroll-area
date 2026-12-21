@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scroll Area · CoreUI</title>
+    <link rel="stylesheet" href="../packages/scroll-area/dist/styles.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <script defer src="../packages/scroll-area/dist/coreui-scroll-area.min.js"></script>
+    <script defer src="demo.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="brand"
+          ><svg
+            width="26"
+            height="28"
+            viewBox="0 0 26 28"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M22 8 13 3 3 8v12l10 5 9-5M18 11l-5-3-5 3v6l5 3 5-3" /></svg
+          >CoreUI</span
+        >
+        <span class="version">Vanilla JS</span>
+      </header>
+      <section class="intro">
+        <div>
+          <h1>Scroll Area</h1>
+          <p>Drag a thumb, click a track or use the keyboard.</p>
+        </div>
+        <div class="settings">
+          <label><input id="hide" type="checkbox" /> Auto-hide</label>
+          <label><input id="rtl" type="checkbox" /> RTL</label>
+        </div>
+      </section>
+      <div class="examples">
+        <nav class="sidebar" aria-label="Workspace">
+          <div class="panel-title"><span class="mark">N</span>Northwind</div>
+          <div
+            id="menu"
+            class="scroll-area"
+            data-coreui-scroll-area
+            data-coreui-orientation="vertical"
+            data-coreui-auto-hide="false"
+          >
+            <div
+              class="scroll-area-viewport"
+              role="group"
+              aria-label="Workspace navigation"
+              tabindex="0"
+            >
+              <ul class="scroll-area-content sidebar-nav">
+                <li class="caption">Workspace</li>
+                <li>
+                  <a href="#orders" aria-current="location">Orders <span>24</span></a>
+                </li>
+                <li><a href="#activity">Activity</a></li>
+                <li>
+                  <details open>
+                    <summary>Reports</summary>
+                    <ul id="reports"></ul>
+                  </details>
+                </li>
+                <li class="caption">Management</li>
+                <li><a href="#orders">Subscriptions</a></li>
+                <li><a href="#orders">Payment methods</a></li>
+                <li><a href="#activity">Audit log</a></li>
+              </ul>
+            </div>
+          </div>
+          <footer><span class="avatar">AM</span>Alex Morgan</footer>
+        </nav>
+        <div class="stack">
+          <section class="panel" id="orders">
+            <div class="panel-title">
+              <h2>Recent orders</h2>
+              <span class="axis">Both axes</span>
+            </div>
+            <div id="grid" class="scroll-area" data-coreui-scroll-area data-coreui-auto-hide="false">
+              <div class="scroll-area-viewport" role="group" aria-label="Recent orders" tabindex="0">
+                <table class="scroll-area-content">
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Customer</th>
+                      <th>Status</th>
+                      <th>Total</th>
+                      <th>Product</th>
+                      <th>Destination</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          <section class="panel" id="activity">
+            <div class="panel-title">
+              <h2>Activity</h2>
+              <button id="add" type="button">+ Add event</button>
+            </div>
+            <div
+              id="feed"
+              class="scroll-area"
+              data-coreui-scroll-area
+              data-coreui-orientation="vertical"
+              data-coreui-auto-hide="false"
+            >
+              <div class="scroll-area-viewport" role="group" aria-label="Activity log" tabindex="0">
+                <ol class="scroll-area-content"></ol>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

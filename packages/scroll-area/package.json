@@ -1,0 +1,36 @@
+{
+  "name": "@coreui/scroll-area",
+  "description": "Native scrolling with customizable overlay scrollbars",
+  "version": "0.0.0",
+  "author": "The CoreUI Team",
+  "homepage": "https://coreui.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coreui/coreui-scroll-area.git",
+    "directory": "packages/scroll-area"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "./dist/styles.css",
+    "./dist/coreui-scroll-area.min.js"
+  ],
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/coreui-scroll-area.min.js",
+  "jsdelivr": "./dist/coreui-scroll-area.min.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./browser": "./dist/coreui-scroll-area.min.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node build.mjs",
+    "prepack": "npm run build"
+  }
+}

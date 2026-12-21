@@ -1,0 +1,114 @@
+.scroll-area {
+  --cui-scroll-area-size: 6px;
+  --cui-scroll-area-track-color: transparent;
+  --cui-scroll-area-thumb-color: color-mix(in srgb, currentColor 45%, transparent);
+  --cui-scroll-area-thumb-hover-color: color-mix(in srgb, currentColor 70%, transparent);
+  --_cui-hit-size: max(14px, calc(var(--cui-scroll-area-size) + 4px));
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.scroll-area > .scroll-area-viewport {
+  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.scroll-area > .scroll-area-viewport:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.scroll-area[data-scroll-area='vertical'] > .scroll-area-viewport {
+  overflow-x: hidden;
+}
+
+.scroll-area[data-scroll-area='horizontal'] > .scroll-area-viewport {
+  overflow-y: hidden;
+}
+
+.scroll-area > .scroll-area-scrollbar {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  background: var(--cui-scroll-area-track-color);
+  user-select: none;
+  touch-action: none;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 999px;
+}
+
+.scroll-area[data-scroll-visible] > .scroll-area-scrollbar {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scroll-area-scrollbar > .scroll-area-thumb {
+  position: absolute;
+  background: var(--cui-scroll-area-thumb-color);
+  border-radius: inherit;
+}
+
+.scroll-area-scrollbar:is(:hover, :active) > .scroll-area-thumb {
+  background: var(--cui-scroll-area-thumb-hover-color);
+}
+
+.scroll-area > [data-orientation='vertical'] {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--_cui-hit-size);
+}
+
+.scroll-area[data-scroll-rtl] > [data-orientation='vertical'] {
+  right: auto;
+  left: 0;
+}
+
+.scroll-area[data-overflow-x] > [data-orientation='vertical'] {
+  bottom: var(--_cui-hit-size);
+}
+
+.scroll-area > [data-orientation='horizontal'] {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--_cui-hit-size);
+}
+
+.scroll-area[data-overflow-y]:not([data-scroll-rtl]) > [data-orientation='horizontal'] {
+  right: var(--_cui-hit-size);
+}
+
+.scroll-area[data-overflow-y][data-scroll-rtl] > [data-orientation='horizontal'] {
+  left: var(--_cui-hit-size);
+}
+
+.scroll-area-scrollbar[data-orientation='vertical'] > .scroll-area-thumb {
+  width: var(--cui-scroll-area-size);
+  top: 0;
+  left: calc((100% - var(--cui-scroll-area-size)) / 2);
+}
+
+.scroll-area-scrollbar[data-orientation='horizontal'] > .scroll-area-thumb {
+  height: var(--cui-scroll-area-size);
+  top: calc((100% - var(--cui-scroll-area-size)) / 2);
+  left: 0;
+}
+
+@media (any-pointer: fine) and (forced-colors: none) {
+  .scroll-area[data-scroll-area] > .scroll-area-viewport {
+    scrollbar-width: none;
+  }
+  .scroll-area[data-scroll-area] > .scroll-area-viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-area[data-overflow-x] > .scroll-area-scrollbar[data-orientation='horizontal'],
+  .scroll-area[data-overflow-y] > .scroll-area-scrollbar[data-orientation='vertical'] {
+    display: block;
+  }
+}

@@ -1,0 +1,99 @@
+# @coreui/scroll-area
+
+CoreUI Scroll Area keeps the browser in charge of scrolling and draws draggable tracks over a native viewport. It works without the rest of CoreUI.
+
+## Markup
+
+Give the root a constrained height or a bounded flex or grid slot. Inside it, use one direct viewport and one direct content element. The library adds tracks alongside the viewport and leaves the content in place.
+
+```html
+<div class="scroll-area" id="updates" style="height: 16rem"
+     data-coreui-scroll-area data-coreui-orientation="vertical">
+  <div class="scroll-area-viewport" role="group" aria-label="Recent updates" tabindex="0">
+    <ul class="scroll-area-content">
+      <li>First update</li>
+      <li>Second update</li>
+    </ul>
+  </div>
+</div>
+```
+
+Use a meaningful accessible name on the viewport when the surrounding context does not identify it. Keep native list and table semantics inside the viewport. The example only shows a track when the list exceeds the available height.
+
+## ES modules
+
+```ts
+import { ScrollArea } from '@coreui/scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+const root = document.querySelector<HTMLElement>('#updates')!
+const area = new ScrollArea(root, { autoHide: false })
+area.viewport.scrollTo({ top: 0 })
+```
+
+Importing the module does not scan the document. Create instances after mounting and call `area.dispose()` before removing a root. The module can be imported during server rendering.
+
+## Standalone HTML
+
+Copy the stylesheet and browser bundle from `dist/` to your public assets. Load the stylesheet before the script.
+
+```html
+<link rel="stylesheet" href="/assets/styles.css">
+<script defer src="/assets/coreui-scroll-area.min.js"></script>
+```
+
+The script initializes elements marked with `data-coreui-scroll-area` once the document is ready. For roots added later use `window.coreui.ScrollArea.getOrCreateInstance(root)`. Choose one entry point per page.
+
+## Options
+
+| Option | HTML attribute | Default | Values |
+| --- | --- | --- | --- |
+| `autoHide` | `data-coreui-auto-hide` | `true` | `true` or `false` |
+| `orientation` | `data-coreui-orientation` | `'both'` | `'vertical'`, `'horizontal'`, `'both'` |
+
+JavaScript options take precedence over attributes. With auto-hide enabled, tracks appear on hover, focus, scroll and drag, and hide after 600 ms of inactivity outside the area. With it disabled, each track stays visible as long as that axis overflows. A single-axis layout hides overflow on the other axis, so ensure all content fits in that dimension.
+
+## API
+
+- `new ScrollArea(root, options?)` creates an instance. A duplicate instance, an invalid orientation or auto-hide value, or a missing wrapper throws a `TypeError`.
+- `ScrollArea.getOrCreateInstance(root, options?)` returns the existing instance or creates one. Options apply only on creation.
+- `area.viewport` is the scrolling element. Use its native `scroll` event, `scrollTop`, `scrollLeft`, `scrollBy()` and `scrollTo()`.
+- `area.update()` measures synchronously. Size changes are observed automatically. Call it when changing direction or when a descendant changes the scrollable range without resizing the content box.
+- `area.dispose()` stops observation and interaction, removes generated tracks and restores native scrolling. It is safe to call twice. Dispose and recreate to change options.
+
+## Styling
+
+```css
+#updates {
+  --cui-scroll-area-size: 7px;
+  --cui-scroll-area-thumb-color: #82889b;
+  --cui-scroll-area-thumb-hover-color: #50556a;
+  --cui-scroll-area-track-color: transparent;
+}
+```
+
+The visible thumb defaults to 6px. Leave room at the edge for a track hit area of at least 14px, especially near links and buttons. A hidden track does not handle pointer input.
+
+The root exposes `data-overflow-x`, `data-overflow-y`, `data-dragging` and `data-scrolling` as presence attributes. Each `.scroll-area-scrollbar` has a `data-orientation` and contains one `.scroll-area-thumb`. The viewport's computed direction controls RTL placement.
+
+## Keyboard and native fallback
+
+The viewport enters the tab order when it overflows on an enabled axis. The tracks have no tab stop. Keyboard, touch and wheel gestures over the content stay native. Click an empty part of a track to move by a page or drag the thumb to reposition. Forced colors and devices without a fine pointer use system scrollbars.
+
+## CoreUI sidebar
+
+Place the root between the sidebar header and footer. Use the existing list as the content element, for example `<ul class="sidebar-nav scroll-area-content" data-coreui="navigation">`. Remove any SimpleBar initialization from that list. Apply the following rules after your sidebar styles to keep a single scrollable viewport.
+
+```css
+.sidebar-scroll {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.sidebar-scroll .sidebar-nav {
+  overflow: visible;
+  min-height: 100%;
+}
+```
+
+Add `sidebar-scroll` to the root and set `data-coreui-orientation="vertical"`.
