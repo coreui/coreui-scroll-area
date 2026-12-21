@@ -1,3 +1,4 @@
+import { isOrientation } from './options.js'
 import { Scrollbar } from './scrollbar.js'
 
 export interface ScrollAreaOptions {
@@ -52,7 +53,7 @@ export class ScrollArea {
     const orientation =
       options.orientation === undefined ? (coreuiOrientation ?? 'both') : options.orientation
     if (typeof autoHide !== 'boolean') throw new TypeError('autoHide must be a boolean')
-    if (orientation !== 'both' && orientation !== 'vertical' && orientation !== 'horizontal') {
+    if (!isOrientation(orientation)) {
       throw new TypeError('orientation must be vertical, horizontal or both')
     }
 

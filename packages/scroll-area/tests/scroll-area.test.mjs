@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile } from 'node:fs/promises'
-import { release } from 'node:os'
-import * as playwright from 'playwright'
 import { ScrollArea } from '@coreui/scroll-area'
+import { engines, launch } from '../../../tests/engines.mjs'
 
 const demo = new URL('../../../demo/index.html', import.meta.url)
 const timeout = setTimeout(() => process.exit(2), 120000)
@@ -28,14 +27,9 @@ async function drag(page, selector, dx, dy) {
   await page.mouse.up()
 }
 
-const engines = process.env.BROWSERS?.split(',') ?? ['chromium', 'firefox', 'webkit']
 for (const name of engines) {
   test(name, { timeout: 40000 }, async (t) => {
-    const driver =
-      name === 'webkit' && process.platform === 'darwin' && release().startsWith('23.')
-        ? await import('playwright-core-mac14')
-        : playwright
-    const browser = await driver[name].launch({ timeout: 10000 })
+    const browser = await launch(name)
     try {
       const page = await browser.newPage({ viewport: { width: 1200, height: 900 } })
       page.setDefaultTimeout(3500)
@@ -58,7 +52,8 @@ for (const name of engines) {
         await page.route('https://scroll-area.test/**', async (route) => {
           const path = new URL(route.request().url()).pathname
           if (path === '/') return route.fulfill({ contentType: 'text/html', body: html })
-          if (!['/styles.css', '/index.js', '/scrollbar.js'].includes(path)) return route.abort()
+          if (!['/styles.css', '/index.js', '/options.js', '/scrollbar.js'].includes(path))
+            return route.abort()
           await route.fulfill({
             contentType: path.endsWith('.css') ? 'text/css' : 'text/javascript',
             body: await readFile(new URL('../dist' + path, import.meta.url)),

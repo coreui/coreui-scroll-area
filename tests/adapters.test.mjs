@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { test } from 'node:test'
+import { build } from 'esbuild'
+import { engines, launch } from './engines.mjs'
+import { render } from './render.mjs'
+
+setTimeout(() => process.exit(2), 120000).unref()
+
+const css = await readFile(new URL(import.meta.resolve('@coreui/scroll-area/styles.css')), 'utf8')
+const apps = new Map()
+for (const [framework, renderApp] of Object.entries(render)) {
+  const html = await renderApp()
+  test(`${framework} renders native scrolling on the server`, () => {
+    assert.match(html, /scroll-area-viewport/)
+    assert.match(html, /aria-label="Activity"/)
+    assert.match(html, /scroll-area-content"><p>First<\/p>/)
+    assert.doesNotMatch(html, /scroll-area-scrollbar|data-scroll-area/)
+  })
+  const buildResult = await build({
+    entryPoints: [`tests/apps/${framework}.mjs`],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    define: {
+      'import.meta.env.DEV': 'true',
+      'process.env.NODE_ENV': '"development"',
+      __VUE_OPTIONS_API__: 'true',
+      __VUE_PROD_DEVTOOLS__: 'false',
+      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
+    },
+  })
+  apps.set(framework, { html, script: buildResult.outputFiles[0].text })
+}
+
+for (const name of engines) {
+  test(`${name} adapters`, { timeout: 35000 }, async (t) => {
+    const browser = await launch(name)
+    try {
+      for (const [framework, { html, script }] of apps) {
+        await t.test(framework, async (t) => {
+          const page = await browser.newPage()
+          t.after(() => page.close())
+          page.setDefaultTimeout(4000)
+          const errors = []
+          page.on('pageerror', (error) => errors.push(error.message))
+          page.on('console', (message) => {
+            if (
+              name === 'firefox' &&
+              message.text().includes('This site appears to use a scroll-linked positioning effect')
+            )
+              return
+            if (message.type() === 'error' || message.type() === 'warning') errors.push(message.text())
+          })
+          await page.route('https://scroll-area.test/**', (route) => {
+            if (route.request().url().endsWith('/app.js')) {
+              return route.fulfill({ contentType: 'text/javascript', body: script })
+            }
+            return route.fulfill({ contentType: 'text/html', body: html })
+          })
+          await page.goto('https://scroll-area.test/', { timeout: 6000 })
+          await page.addStyleTag({
+            content: css + '.panel{width:240px} p{margin:0;height:700px;width:500px}',
+          })
+          await page.evaluate(async () => {
+            window.events = []
+            window.root = document.querySelector('.panel')
+            window.viewport = root.querySelector('.scroll-area-viewport')
+            window.item = viewport.querySelector('p')
+            viewport.addEventListener('scroll', (event) => {
+              window.original = event
+            })
+            const { hydrate } = await import('/app.js')
+            window.app = await hydrate()
+          })
+          assert.deepEqual(errors, [])
+          await page.waitForSelector('.panel[data-overflow-y]')
+          const tracks = page.locator('.panel > .scroll-area-scrollbar')
+
+          await t.test('hydrates the server viewport and projects content once', async () => {
+            assert.equal(await tracks.count(), 2)
+            assert.equal(await page.getByRole('group', { name: 'Activity' }).count(), 1)
+            assert.equal(
+              await page.evaluate(
+                () =>
+                  app.handle().viewport === viewport &&
+                  viewport.isConnected &&
+                  item.isConnected &&
+                  root.clientHeight === 120 &&
+                  root.hasAttribute('data-overflow-x') &&
+                  !root.hasAttribute('data-scroll-visible') &&
+                  !root.hasAttribute('aria-label'),
+              ),
+              true,
+            )
+          })
+
+          await t.test('forwards the original scroll event once', async () => {
+            await page.evaluate(() => {
+              app.handle().viewport.scrollTop = 90
+            })
+            await page.waitForFunction(() => events.length)
+            assert.equal(await page.evaluate(() => events.length === 1 && events[0] === original), true)
+          })
+
+          await t.test('keeps focus and position when options and names change', async () => {
+            await page.evaluate(async () => {
+              viewport.focus()
+              await app.change({ orientation: 'vertical', autoHide: false, ariaLabelledby: 'heading' })
+            })
+            assert.equal(await tracks.count(), 1)
+            assert.equal(await tracks.getAttribute('data-orientation'), 'vertical')
+            assert.equal(await page.getByRole('group', { name: 'History' }).count(), 1)
+            assert.equal(
+              await page.evaluate(
+                () =>
+                  app.handle().viewport === viewport &&
+                  document.activeElement === viewport &&
+                  viewport.scrollTop === 90 &&
+                  !viewport.hasAttribute('aria-label') &&
+                  !root.hasAttribute('data-overflow-x'),
+              ),
+              true,
+            )
+            await page.evaluate(async () => {
+              viewport.blur()
+              await app.change({ ariaLabel: '', ariaLabelledby: '' })
+            })
+            assert.equal(await page.getByRole('group').count(), 0)
+            await page.waitForFunction(() => !root.hasAttribute('data-scrolling'))
+            await page.waitForTimeout(650)
+            assert.equal(await page.evaluate(() => root.hasAttribute('data-scroll-visible')), true)
+            await page.evaluate(() => app.change({ autoHide: true }))
+            await page.waitForFunction(() => !root.hasAttribute('data-scroll-visible'))
+          })
+
+          await t.test('remeasures content and exposes update on the current instance', async () => {
+            await page.evaluate(() => {
+              item.style.height = '20px'
+            })
+            await page.waitForFunction(() => viewport.tabIndex === -1)
+            assert.equal(
+              await page.evaluate(() => {
+                item.style.height = '500px'
+                app.handle().update()
+                return viewport.tabIndex === 0 && root.hasAttribute('data-overflow-y')
+              }),
+              true,
+            )
+          })
+
+          await t.test('reports invalid orientation and recovers on the next change', async () => {
+            await page.evaluate(() => app.change({ orientation: 'diagonal' }))
+            assert.equal(await tracks.count(), 2)
+            assert.equal(errors.length, 1)
+            assert.match(errors.shift(), /ScrollArea expects/)
+            await page.evaluate(() => app.change({ orientation: 'horizontal' }))
+            assert.equal(await tracks.count(), 1)
+            assert.equal(await tracks.getAttribute('data-orientation'), 'horizontal')
+          })
+
+          await t.test('disconnects the core when the framework removes the component', async () => {
+            assert.equal(
+              await page.evaluate(async () => {
+                await app.unmount()
+                viewport.dispatchEvent(new Event('scroll'))
+                return (
+                  !viewport.isConnected &&
+                  !root.hasAttribute('data-scroll-area') &&
+                  !root.hasAttribute('data-scrolling') &&
+                  !root.querySelector('.scroll-area-scrollbar')
+                )
+              }),
+              true,
+            )
+          })
+          assert.deepEqual(errors, [])
+        })
+      }
+    } finally {
+      await browser.close()
+    }
+  })
+}

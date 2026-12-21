@@ -1,0 +1,38 @@
+import { CScrollArea } from '@coreui/vue-scroll-area'
+import { createSSRApp, h, nextTick, reactive, ref } from 'vue'
+
+const area = ref()
+const props = reactive({ ariaLabel: 'Activity' })
+
+export function view() {
+  return createSSRApp({
+    render: () =>
+      h(
+        CScrollArea,
+        {
+          'aria-label': props.ariaLabel,
+          'aria-labelledby': props.ariaLabelledby,
+          autoHide: props.autoHide,
+          orientation: props.orientation,
+          class: 'panel',
+          style: { height: '120px' },
+          ref: area,
+          onScroll: (event) => window.events.push(event),
+        },
+        () => h('p', null, 'First'),
+      ),
+  })
+}
+
+export function hydrate() {
+  const app = view()
+  app.mount('app-root')
+  return {
+    handle: () => area.value,
+    change: (options) => {
+      Object.assign(props, options)
+      return nextTick()
+    },
+    unmount: () => app.unmount(),
+  }
+}
