@@ -1,0 +1,17 @@
+{
+  "name": "ScrollAreaOptions",
+  "props": [
+    {
+      "name": "autoHide",
+      "type": "boolean",
+      "description": "Hide the tracks after 600 ms of inactivity outside the area. Set to `false` to show them whenever content overflows.",
+      "default": "true"
+    },
+    {
+      "name": "orientation",
+      "type": "'vertical' | 'horizontal' | 'both'",
+      "description": "Enable the specified axes. The other axis is hidden in a single-axis layout.",
+      "default": "both"
+    }
+  ]
+}

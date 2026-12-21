@@ -1,0 +1,38 @@
+---
+title: "Vue Scroll Area Customizing"
+name: "Customizing"
+description: "Change the size and color of the scrollbar with CSS variables."
+---
+
+import ScrollAreaCustomizingExample from './examples/ScrollAreaCustomizingExample.vue'
+import ScrollAreaCustomizingExampleRaw from './examples/ScrollAreaCustomizingExample.vue?raw'
+import '@coreui/scroll-area/styles.css'
+
+## Style one area
+
+Give the root a class so other areas keep their defaults. Place the CSS below in a global stylesheet after the Scroll Area styles.
+
+<style>{`.themed-area { --cui-scroll-area-size: 9px; --cui-scroll-area-thumb-color: #6755da; --cui-scroll-area-thumb-hover-color: #5039ba; --cui-scroll-area-track-color: rgba(103,85,218,.08); }`}</style>
+
+<Example code={ScrollAreaCustomizingExampleRaw} name="ScrollAreaCustomizingExample" componentName="Vue Scroll Area">
+  <ScrollAreaCustomizingExample client:only="vue" />
+</Example>
+
+## State attributes
+
+Use `[data-overflow-x]` and `[data-overflow-y]` on the root to detect which axes can scroll. They describe the available range, independent of the current position. Use `[data-scrolling]` and `[data-dragging]` to style the root during interaction.
+
+## Customizing
+
+### CSS variables
+
+The default thumb is 6px wide. Its track has a hit area of at least 14px, or the thumb size plus 4px if that is larger. Leave enough room beside interactive content.
+
+```css
+.themed-area {
+  --cui-scroll-area-size: 9px;
+  --cui-scroll-area-thumb-color: #6755da;
+  --cui-scroll-area-thumb-hover-color: #5039ba;
+  --cui-scroll-area-track-color: rgba(103, 85, 218, .08);
+}
+```

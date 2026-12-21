@@ -1,0 +1,22 @@
+---
+title: "React Scroll Area CScrollArea"
+name: "CScrollArea"
+description: "Options, events and access to the scrolling element in React."
+---
+
+import CScrollArea from '@api/CScrollArea.api.json'
+
+## Component
+
+<Api data={CScrollArea} />
+
+## Accessing the viewport
+
+Pass a `ref` created with `useRef<ScrollAreaHandle>(null)` to `CScrollArea`.
+Once mounted, `area.current.viewport` is the scrolling element. Use its native `scrollTo()` and `scrollBy()` methods. See [Scroll position](/guides/scroll-position/).
+
+Call `area.current.update()` after the DOM reflects a direction change or a change in overflow that leaves the measured boxes the same size.
+
+## Layout changes
+
+A resize observer watches the viewport, content and tracks. Use [Right to left](/guides/rtl/) for a direction change without a resize.

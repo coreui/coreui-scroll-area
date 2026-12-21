@@ -1,4 +1,8 @@
 node_modules/
+.astro/
+.angular/
+.cache/
+.link-checker/
 .local/
 dist/
 *.tgz

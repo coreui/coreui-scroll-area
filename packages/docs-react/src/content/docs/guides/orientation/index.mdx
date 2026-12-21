@@ -1,0 +1,32 @@
+---
+title: "React Scroll Area Orientation"
+name: "Orientation"
+description: "Choose vertical, horizontal or two-dimensional scrolling."
+---
+
+import { ScrollAreaOrientationExample } from './examples/ScrollAreaOrientationExample'
+import ScrollAreaOrientationExampleRaw from './examples/ScrollAreaOrientationExample.tsx?raw'
+import '@coreui/scroll-area/styles.css'
+import { ScrollAreaHorizontalExample } from './examples/ScrollAreaHorizontalExample'
+import ScrollAreaHorizontalExampleRaw from './examples/ScrollAreaHorizontalExample.tsx?raw'
+
+
+## Both axes
+
+The default orientation is `both`. Each track appears only when its axis overflows. Give a wide table a minimum width and constrain the container height.
+
+<Example code={ScrollAreaOrientationExampleRaw} name="ScrollAreaOrientationExample" componentName="React Scroll Area">
+  <ScrollAreaOrientationExample client:only="react" />
+</Example>
+
+## Horizontal
+
+Keep the row on one line and give it enough height for the horizontal track. The viewport hides vertical overflow.
+
+<Example code={ScrollAreaHorizontalExampleRaw} name="ScrollAreaHorizontalExample" componentName="React Scroll Area">
+  <ScrollAreaHorizontalExample client:only="react" />
+</Example>
+
+## Vertical
+
+Use `vertical` for [a list of files](/getting-started/introduction/). Long names should wrap because the viewport hides horizontal overflow.

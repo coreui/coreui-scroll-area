@@ -7,9 +7,12 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces",
-    "docs:build": "npm run build && node docs/build.mjs",
-    "docs:test": "npm run docs:build && node docs/verify.mjs",
+    "build": "npm run build --workspaces --if-present",
+    "docs:api": "npm run api --workspaces --if-present && node scripts/docs-api.mjs",
+    "docs:build": "npm run build && npm run docs:api && npm run docs-build --workspaces --if-present",
+    "docs:dev": "npm run dev --workspace @coreui/scroll-area-docs",
+    "docs:preview": "node scripts/docs-preview.mjs",
+    "docs:test": "npm run docs:build && node scripts/docs-test.mjs",
     "lint": "npm run build && ngc -p tests/types/tsconfig.json --noEmit && prettier --check .",
     "test": "npm run build && node --test --test-concurrency=1 packages/scroll-area/tests/*.test.mjs tests/*.test.mjs"
   },
@@ -30,6 +33,7 @@
     "react-dom": "19.3.1",
     "rxjs": "7.8.2",
     "typescript": "6.0.3",
+    "vite": "8.4.5",
     "vue": "3.5.48"
   },
   "prettier": {

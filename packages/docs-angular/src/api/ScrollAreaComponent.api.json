@@ -1,0 +1,51 @@
+{
+  "name": "ScrollAreaComponent",
+  "props": [
+    {
+      "name": "ariaLabel",
+      "type": "string",
+      "default": null,
+      "description": "Accessible name for the viewport.",
+      "since": null,
+      "deprecated": null
+    },
+    {
+      "name": "ariaLabelledby",
+      "type": "string",
+      "default": null,
+      "description": "IDs of the elements that name the viewport. Takes precedence over a direct label.",
+      "since": null,
+      "deprecated": null
+    },
+    {
+      "name": "autoHide",
+      "type": "boolean",
+      "default": "true",
+      "description": "Hide the tracks after 600 ms of inactivity outside the area. Set to `false` to show them whenever content overflows.",
+      "since": null,
+      "deprecated": null
+    },
+    {
+      "name": "orientation",
+      "type": "'vertical' | 'horizontal' | 'both'",
+      "default": "'both'",
+      "description": "Enable the specified axes. The other axis is hidden in a single-axis layout.",
+      "since": null,
+      "deprecated": null
+    }
+  ],
+  "events": [
+    {
+      "name": "viewportScroll",
+      "description": "Receives the original scroll event from the viewport.",
+      "properties": [
+        {
+          "name": "$event",
+          "type": "Event",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "imports": "import { ScrollAreaComponent } from '@coreui/angular-scroll-area'"
+}

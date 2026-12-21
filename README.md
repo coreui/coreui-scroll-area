@@ -4,9 +4,11 @@ Native scrolling with customizable overlay scrollbars. The React, Vue and Angula
 
 ## Documentation
 
-After `npm ci`, run `npm run docs:build` and open `docs/dist/index.html` in a browser. The page works offline and includes interactive examples, setup instructions for each framework, the API reference and CSS customization. The [example sources](docs/examples) are also available individually.
+Run `npm ci` and `npm run docs:build` to build the packages, generate the API tables and build the four Astro sites. Each site uses `@coreui/astro-docs` and lives in its own workspace.
 
-With the Playwright browsers installed, run `npm run docs:test` to rebuild the page and check the examples in Chromium, Firefox and WebKit.
+Run `npm run docs:dev` for JavaScript or `npm run dev -w packages/docs-react` for React. Use the same command with `packages/docs-vue` or `packages/docs-angular` for those frameworks. For the built sites, run `npm run docs:preview` and open [JavaScript](http://localhost:4173/scroll-area/docs/), [React](http://localhost:4173/scroll-area/react/docs/), [Vue](http://localhost:4173/scroll-area/vue/docs/) or [Angular](http://localhost:4173/scroll-area/angular/docs/).
+
+Run `npm run docs:test` with the Playwright browsers installed to exercise the built pages and examples. The Angular docs compile a full copy of the adapter for Astro. The library package keeps its partial compilation for Angular applications.
 
 | Package | Entry point | Scroll event |
 | --- | --- | --- |
@@ -40,7 +42,7 @@ Lint builds the packages, type-checks example consumers and checks formatting. T
 
 ## Try the package in another project
 
-Run `npm pack --workspaces` from the repository root. Install the vanilla tarball and your framework tarball together in the consuming project. For example, from a React app in a sibling directory, run
+Run `npm pack -w packages/scroll-area -w packages/react-scroll-area` from the repository root for React. Substitute the corresponding workspace for Vue or Angular. Install both archives together in the consuming project. For example, from a React app in a sibling directory, run
 
 ```sh
 npm install ../coreui-scroll-area/coreui-scroll-area-0.0.0.tgz ../coreui-scroll-area/coreui-react-scroll-area-0.0.0.tgz

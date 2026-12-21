@@ -1,0 +1,28 @@
+---
+title: "Angular Scroll Area Right to left"
+name: "Right to left"
+description: "Position the vertical scrollbar for right-to-left content."
+---
+
+import { ScrollAreaDirectionExample } from './examples/scroll-area-direction-example'
+import ScrollAreaDirectionExampleRaw from './examples/scroll-area-direction-example.ts?raw'
+import '@coreui/scroll-area/styles.css'
+
+## Set the direction
+
+The computed direction of the viewport determines the position of the vertical track.
+Set `dir="rtl"` on the root or a parent. The vertical overlay moves to the left.
+
+<Example code={ScrollAreaDirectionExampleRaw} lang="ts" name="ScrollAreaDirectionExample" componentName="Angular Scroll Area">
+  <ScrollAreaDirectionExample client:visible />
+</Example>
+
+## Change direction at runtime
+
+Call `update()` after the DOM reflects the new direction. A change to `dir` alone may leave the size unchanged and the resize observer will have nothing to report.
+
+```html
+<button type="button" (click)="area.update()">Refresh position</button>
+```
+
+See [Scroll position](/guides/scroll-position/) for the component reference.

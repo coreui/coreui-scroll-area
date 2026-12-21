@@ -1,0 +1,34 @@
+---
+title: "Scroll Area ScrollArea"
+name: "ScrollArea"
+description: "Options, events and access to the scrolling element in JavaScript."
+---
+
+import ScrollAreaOptions from '@api/ScrollAreaOptions.api.json'
+import ScrollArea from '@api/ScrollArea.api.json'
+
+```ts
+import { ScrollArea } from '@coreui/scroll-area'
+
+const area = ScrollArea.getOrCreateInstance(root, { orientation: 'vertical' })
+```
+
+## Options
+
+<Api data={ScrollAreaOptions} />
+
+Options passed at creation take precedence over `data-coreui-orientation` and `data-coreui-auto-hide`. The latter accepts the strings `true` and `false`.
+
+## Instance
+
+<Api data={ScrollArea} />
+
+`ScrollArea.getOrCreateInstance()` is a static method. Calling it again leaves the existing options in place. The constructor throws a `TypeError` on duplicate initialization, invalid options or missing wrappers. Calling `dispose()` twice is safe.
+
+## Events
+
+Listen for the native `scroll` event on `area.viewport`. Remove your own listeners before teardown. See [Scroll position](/guides/scroll-position/).
+
+## Layout changes
+
+A resize observer watches the viewport, content and tracks. Use [Right to left](/guides/rtl/) for a direction change without a resize.

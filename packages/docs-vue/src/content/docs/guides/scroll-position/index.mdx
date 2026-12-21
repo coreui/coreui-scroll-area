@@ -1,0 +1,23 @@
+---
+title: "Vue Scroll Area Scroll position"
+name: "Scroll position"
+description: "Read the native scroll event and scroll to the top with a button."
+---
+
+import ScrollAreaPositionExample from './examples/ScrollAreaPositionExample.vue'
+import ScrollAreaPositionExampleRaw from './examples/ScrollAreaPositionExample.vue?raw'
+import '@coreui/scroll-area/styles.css'
+
+## Read the offset
+
+The viewport owns the scroll position. The `@scroll` handler receives the native scroll event. Read `scrollTop` or `scrollLeft` in the handler. This example rounds the vertical offset for display.
+
+<Example code={ScrollAreaPositionExampleRaw} name="ScrollAreaPositionExample" componentName="Vue Scroll Area">
+  <ScrollAreaPositionExample client:only="vue" />
+</Example>
+
+## Move the viewport
+
+Use `scrollTo({ top: 0 })` to return to the start or `scrollBy({ top: 100 })` to move relative to the current position. Call these methods after mounting. The reference exposes `viewport` and `update()`.
+
+See the [API reference](/api/scroll-area/) for the complete list of options.

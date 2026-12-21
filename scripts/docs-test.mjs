@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict'
+import { engines, launch } from '../tests/engines.mjs'
+import { serve } from './docs-preview.mjs'
+
+setTimeout(() => process.exit(2), 180000).unref()
+
+const routes = [
+  'getting-started/introduction',
+  'getting-started/installation',
+  'getting-started/quickstart',
+  'getting-started/playground',
+  'guides/orientation',
+  'guides/scroll-position',
+  'guides/rtl',
+  'guides/accessibility',
+  'guides/customizing',
+  'api/scroll-area',
+]
+
+async function check(page, url, route) {
+  const response = await page.goto(url, { timeout: 10000 })
+  assert.equal(response.status(), 200, url)
+  await page.waitForSelector('h1')
+  if (route === 'getting-started/introduction') {
+    await page.click('.docs-sidebar-framework button')
+    const links = await page
+      .locator('.docs-sidebar-framework a:visible')
+      .evaluateAll((anchors) => anchors.map((a) => a.href))
+    assert.equal(links.length, 3)
+    for (const link of links) assert.equal(new URL(link).origin, new URL(url).origin)
+    await page.click('.docs-sidebar-framework button')
+  }
+  if (route === 'api/scroll-area') {
+    await page.waitForSelector('.table-api')
+    return
+  }
+  if (route === 'getting-started/installation' || route === 'guides/accessibility') return
+  const examples = page.locator('.docs-example')
+  const count = route === 'guides/orientation' ? 2 : 1
+  assert.equal(await examples.count(), count, url)
+  for (let i = 0; i < count; i++) {
+    const demo = examples.nth(i)
+    await demo.scrollIntoViewIfNeeded()
+    const area = demo.locator('.scroll-area')
+    await demo.locator(i === 1 ? '[data-overflow-x]' : '[data-overflow-y]').waitFor()
+    if (count === 2) await demo.locator('[data-overflow-x]').waitFor()
+    const size = await area.evaluate((el) =>
+      getComputedStyle(el).getPropertyValue('--cui-scroll-area-size').trim(),
+    )
+    assert.equal(size, route === 'guides/customizing' ? '9px' : '6px', url)
+    if (route === 'guides/rtl') await demo.locator('[data-scroll-rtl]').waitFor()
+    if (route === 'getting-started/playground') {
+      const ninth = area.locator('li').nth(8)
+      await demo.getByRole('button', { name: 'Add item' }).click()
+      await ninth.waitFor()
+      await demo.getByRole('button', { name: 'Reset' }).click()
+      await ninth.waitFor({ state: 'detached' })
+      assert.equal(await area.locator('li').count(), 8)
+    }
+    if (route === 'guides/scroll-position') {
+      const viewport = area.locator('.scroll-area-viewport')
+      await viewport.evaluate((el) => (el.scrollTop = 70))
+      await demo.getByText('70 px', { exact: true }).waitFor()
+      await demo.getByRole('button', { name: 'Back to top' }).click()
+      await demo.getByText('0 px', { exact: true }).waitFor()
+      assert.equal(await viewport.evaluate((el) => el.scrollTop), 0)
+    }
+  }
+}
+
+const server = await serve(0)
+try {
+  const base = 'http://127.0.0.1:' + server.httpServer.address().port + '/scroll-area/'
+  for (const name of engines) {
+    const browser = await launch(name)
+    try {
+      const page = await browser.newPage()
+      page.setDefaultTimeout(5000)
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => {
+        if (message.text().includes('[astro-island] Error hydrating')) errors.push(message.text())
+      })
+      for (const framework of ['', 'react/', 'vue/', 'angular/']) {
+        for (const route of routes) {
+          const url = base + framework + 'docs/' + route + '/'
+          console.log(name, url)
+          await check(page, url, route)
+          assert.deepEqual(errors, [], url)
+        }
+      }
+    } finally {
+      await browser.close()
+    }
+  }
+} finally {
+  await server.close()
+}

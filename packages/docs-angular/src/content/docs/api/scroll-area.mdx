@@ -1,0 +1,22 @@
+---
+title: "Angular Scroll Area ScrollAreaComponent"
+name: "ScrollAreaComponent"
+description: "Options, events and access to the scrolling element in Angular."
+---
+
+import ScrollAreaComponent from '@api/ScrollAreaComponent.api.json'
+
+## Inputs and outputs
+
+<Api data={ScrollAreaComponent} />
+
+## Accessing the viewport
+
+Declare `#area` on the `c-scroll-area` component in your template.
+Once mounted, `area.viewport` is the scrolling element. Use its native `scrollTo()` and `scrollBy()` methods. See [Scroll position](/guides/scroll-position/).
+
+Call `area.update()` after the DOM reflects a direction change or a change in overflow that leaves the measured boxes the same size.
+
+## Layout changes
+
+A resize observer watches the viewport, content and tracks. Use [Right to left](/guides/rtl/) for a direction change without a resize.

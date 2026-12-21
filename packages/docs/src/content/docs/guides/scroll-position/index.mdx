@@ -1,0 +1,26 @@
+---
+title: "Scroll Area Scroll position"
+name: "Scroll position"
+description: "Read the native scroll event and scroll to the top with a button."
+---
+
+import ScrollAreaPositionExample from './examples/ScrollAreaPositionExample.astro'
+import markup from './examples/ScrollAreaPositionExample.html?raw'
+import script from './examples/ScrollAreaPositionExample.js?raw'
+import '@coreui/scroll-area/styles.css'
+
+## Read the offset
+
+The viewport owns the scroll position. Listen for `scroll` on `area.viewport`. Read `scrollTop` or `scrollLeft` in the handler. This example rounds the vertical offset for display.
+
+<Example code={markup} />
+
+<ScrollAreaPositionExample />
+
+<Code code={script} lang="js" />
+
+## Move the viewport
+
+Use `scrollTo({ top: 0 })` to return to the start or `scrollBy({ top: 100 })` to move relative to the current position. Call these methods after mounting. Remove listeners that you registered when the page releases the instance.
+
+See the [API reference](/api/scroll-area/) for the complete list of options.

@@ -1,0 +1,30 @@
+{
+  "name": "ScrollArea",
+  "props": [
+    {
+      "name": "viewport",
+      "type": "HTMLElement",
+      "description": "The native scrolling element. Use its `scrollTop`, `scrollLeft` and `scrollTo()`."
+    },
+    {
+      "name": "getOrCreateInstance",
+      "type": "(root: HTMLElement, options?: ScrollAreaOptions) => ScrollArea",
+      "description": "Return the existing instance or create one. Options apply only at creation."
+    },
+    {
+      "name": "constructor",
+      "type": "(root: HTMLElement, options?: ScrollAreaOptions) => ScrollArea",
+      "description": "Create a scroll area on a root that has a viewport and a content element."
+    },
+    {
+      "name": "update",
+      "type": "() => void",
+      "description": "Measure the viewport and tracks again after a direction change or a change in overflow without a resize."
+    },
+    {
+      "name": "dispose",
+      "type": "() => void",
+      "description": "Disconnect observers, remove generated tracks and restore native scrolling."
+    }
+  ]
+}

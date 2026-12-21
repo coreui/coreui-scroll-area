@@ -1,0 +1,22 @@
+---
+title: "Vue Scroll Area CScrollArea"
+name: "CScrollArea"
+description: "Options, events and access to the scrolling element in Vue."
+---
+
+import CScrollArea from '@api/CScrollArea.api.json'
+
+## Component
+
+<Api data={CScrollArea} />
+
+## Accessing the viewport
+
+Use `ref="area"` and `useTemplateRef<ScrollAreaHandle>('area')` in the script.
+Once mounted, `area.value.viewport` is the scrolling element. Use its native `scrollTo()` and `scrollBy()` methods. See [Scroll position](/guides/scroll-position/).
+
+Call `area.value.update()` after the DOM reflects a direction change or a change in overflow that leaves the measured boxes the same size.
+
+## Layout changes
+
+A resize observer watches the viewport, content and tracks. Use [Right to left](/guides/rtl/) for a direction change without a resize.
