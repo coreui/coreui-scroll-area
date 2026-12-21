@@ -10,7 +10,8 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
       class="border rounded"
       style="height: 8rem"
       (edgeReached)="$event === 'bottom' && loadMore()"
-      (viewportScroll)="measure(area.viewport)"
+      (viewportScroll)="measure(area)"
+      (edgeLeft)="measure(area)"
     >
       <ul class="mb-0">
         @for (version of versions.slice(0, count()); track version) {
@@ -18,13 +19,17 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
         }
       </ul>
     </c-scroll-area>
-    <button
-      class="btn btn-primary btn-sm mt-2"
-      type="button"
-      (click)="area.viewport.scrollTo({ top: 0 })"
-    >
+    <button class="btn btn-primary btn-sm mt-2" type="button" (click)="area.scrollToEdge('top')">
       Back to top
     </button>
+    <button
+      class="btn btn-outline-primary btn-sm ms-2 mt-2"
+      type="button"
+      (click)="area.scrollToEdge('bottom')"
+    >
+      Go to bottom
+    </button>
+    <span class="ms-2">{{ progress() }}%</span>
     <span class="ms-2">{{ offset() }} px</span>
     <span class="ms-2" role="status">{{ count() }} of 50</span>`,
 })
@@ -35,7 +40,9 @@ export class ScrollAreaPositionExample {
     this.count.update((value) => Math.min(value + 10, 50))
   }
   readonly offset = signal(0)
-  measure(viewport: HTMLElement) {
-    this.offset.set(Math.round(viewport.scrollTop))
+  readonly progress = signal(0)
+  measure(area: ScrollAreaComponent) {
+    this.progress.set(Math.round(area.getScrollProgress().y * 100))
+    this.offset.set(Math.round(area.viewport.scrollTop))
   }
 }

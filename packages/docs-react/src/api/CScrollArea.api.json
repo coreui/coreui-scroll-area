@@ -34,6 +34,22 @@
       "deprecated": null
     },
     {
+      "name": "maxThumbSize",
+      "type": "number",
+      "default": "0",
+      "description": "Maximum thumb length in pixels. Zero removes the upper limit. A positive maximum must be at least minThumbSize.",
+      "since": null,
+      "deprecated": null
+    },
+    {
+      "name": "minThumbSize",
+      "type": "number",
+      "default": "24",
+      "description": "Minimum thumb length in pixels, capped at half the track on short tracks.",
+      "since": null,
+      "deprecated": null
+    },
+    {
       "name": "onEdgeLeft",
       "type": "((edge: ScrollAreaEdge) => void)",
       "default": null,
@@ -78,6 +94,22 @@
       "type": "'overlay' | 'stable'",
       "default": "overlay",
       "description": "Use `stable` to reserve space for each enabled custom scrollbar, even while hidden. With `overlay`, tracks sit over the content.",
+      "since": null,
+      "deprecated": null
+    },
+    {
+      "name": "thumbDrag",
+      "type": "boolean",
+      "default": "true",
+      "description": "Allow dragging the thumb.",
+      "since": null,
+      "deprecated": null
+    },
+    {
+      "name": "trackClick",
+      "type": "boolean",
+      "default": "true",
+      "description": "Scroll one viewport when the track outside the thumb is clicked.",
       "since": null,
       "deprecated": null
     },

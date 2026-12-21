@@ -36,5 +36,7 @@ export class Activity {
 - Use `ariaLabel` or `ariaLabelledby` to name the focusable viewport. A reference to a heading takes precedence over a direct label.
 - `(viewportScroll)` receives the original native `Event`. After mounting, use `area.viewport` to read or change the scroll position. Call `area.update()` for an immediate measurement after external CSS changes the range. Text edits and changes to `dir` are observed automatically.
 - Set `scrollbarGutter` to `stable` to reserve space and `overflowEdgeThreshold` to a non-negative pixel distance for edge attributes. See the [shared styles](../scroll-area/README.md#styling).
+- `area.getScrollProgress()` returns logical fractions `{ x, y }` between 0 and 1. Use `area.scrollToEdge('end', 'instant')` to scroll horizontally to the end or choose `start`, `top` or `bottom`.
+- Use `minThumbSize` (24 px) and `maxThumbSize` (0 for unlimited) to set length limits. Set `thumbDrag` or `trackClick` to false to turn off either interaction.
 
-Changing options keeps the same viewport. Server rendering produces native scrollable markup. The component attaches the scrollbars in the browser and disposes them on removal.
+Changing options keeps the same instance and viewport. Server rendering produces native scrollable markup. The component attaches the scrollbars in the browser and disposes them on removal.

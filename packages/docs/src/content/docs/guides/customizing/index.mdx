@@ -58,7 +58,9 @@ Use `[data-overflow-x]` and `[data-overflow-y]` on the root to detect which axes
 
 The default thumb is 6px wide. Its track has a hit area of at least 14px, or the thumb size plus 4px if that is larger. Set `scrollbarGutter` to `stable` to reserve that space on each enabled axis even when the tracks are hidden. The default `overlay` keeps the full viewport available. System scrollbars keep their native layout.
 
-Use `--cui-scroll-area-overflow-x-start`, `--cui-scroll-area-overflow-x-end`, `--cui-scroll-area-overflow-y-start` and `--cui-scroll-area-overflow-y-end` to read the actual distances in pixels regardless of the threshold. Adjust the fade duration for both directions with `--cui-scroll-area-fade-duration`. Reduced motion disables the transition.
+On the root element, use `--cui-scroll-area-overflow-x-start`, `--cui-scroll-area-overflow-x-end`, `--cui-scroll-area-overflow-y-start` and `--cui-scroll-area-overflow-y-end` to read the actual distances in pixels regardless of the threshold. These four variables do not inherit into the scrolling content.
+
+Adjust the fade duration for both directions with `--cui-scroll-area-fade-duration`. Reduced motion disables the transition.
 
 ```css
 .themed-area {

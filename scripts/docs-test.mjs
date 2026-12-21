@@ -32,6 +32,16 @@ async function check(page, url, route) {
   }
   if (route === 'api/scroll-area') {
     await page.waitForSelector('.table-api')
+    const api = await page.locator('.table-api').allTextContents()
+    for (const entry of [
+      'getScrollProgress',
+      'scrollToEdge',
+      'thumbDrag',
+      'trackClick',
+      'minThumbSize',
+      'maxThumbSize',
+    ])
+      assert.ok(api.join(' ').includes(entry), entry + ' ' + url)
     return
   }
   if (route === 'getting-started/installation' || route === 'guides/accessibility') return
@@ -68,6 +78,21 @@ async function check(page, url, route) {
       await demo.locator('.scroll-area-thumb').waitFor({ state: 'hidden' })
       await demo.getByRole('button', { name: 'Reset' }).click()
       await demo.locator('[data-overflow-y]').waitFor()
+      const length = demo.getByLabel('Thumb length')
+      await length.selectOption('48')
+      await page.waitForFunction(
+        () => document.querySelector('.docs-example .scroll-area-thumb')?.offsetHeight === 48,
+      )
+      await demo.getByLabel('Drag thumb').uncheck()
+      await demo.getByLabel('Click track').uncheck()
+      const track = demo.locator('.scroll-area-scrollbar')
+      await track.click({ position: { x: 4, y: 120 } })
+      assert.equal(await area.locator('.scroll-area-viewport').evaluate((el) => el.scrollTop), 0)
+      await demo.getByLabel('Click track').check()
+      await track.click({ position: { x: 4, y: 120 } })
+      await page.waitForFunction(
+        () => document.querySelector('.docs-example .scroll-area-viewport').scrollTop > 0,
+      )
       await demo.getByLabel('Reserve space').check()
       await demo.locator('[data-scrollbar-gutter="stable"]').waitFor()
       await demo.getByLabel('RTL').check()
@@ -94,17 +119,19 @@ async function check(page, url, route) {
       await demo.getByText('70 px', { exact: true }).waitFor()
       await demo.getByRole('button', { name: 'Back to top' }).click()
       await demo.getByText('0 px', { exact: true }).waitFor()
+      await demo.getByText('0%', { exact: true }).waitFor()
       assert.equal(await viewport.evaluate((el) => el.scrollTop), 0)
       assert.equal(await area.locator('li').count(), 10)
       for (const count of [20, 30, 40, 50]) {
         await demo.locator('[data-overflow-y-end]').waitFor()
-        await viewport.evaluate((el) => (el.scrollTop = el.scrollHeight))
+        await demo.getByRole('button', { name: 'Go to bottom' }).click()
         await demo.getByText(count + ' of 50', { exact: true }).waitFor()
         assert.equal(await area.locator('li').count(), count)
       }
       await demo.locator('[data-overflow-y-end]').waitFor()
       await viewport.evaluate((el) => (el.scrollTop = el.scrollHeight))
       await demo.locator('.scroll-area:not([data-overflow-y-end])').waitFor()
+      await demo.getByText('100%', { exact: true }).waitFor()
       assert.equal(await area.locator('li').count(), 50)
     }
   }

@@ -4,6 +4,9 @@ import '@coreui/scroll-area/styles.css'
 import { ref } from 'vue'
 const visibility = ref<'hover' | 'scroll' | 'auto' | 'always'>('hover')
 const delay = ref(600)
+const size = ref(0)
+const drag = ref(true)
+const click = ref(true)
 const rtl = ref(false)
 const stable = ref(false)
 const count = ref(8)
@@ -26,6 +29,15 @@ const count = ref(8)
         <option value="1200">1200 ms</option>
       </select></label
     >
+    <label
+      >Thumb length<select class="form-select form-select-sm" v-model.number="size">
+        <option value="0">Automatic</option>
+        <option value="24">24 px</option>
+        <option value="48">48 px</option>
+      </select></label
+    >
+    <label><input class="form-check-input" type="checkbox" v-model="drag" /> Drag thumb</label>
+    <label><input class="form-check-input" type="checkbox" v-model="click" /> Click track</label>
     <button type="button" class="btn btn-outline-primary btn-sm" @click="count = 2">Short list</button>
     <label><input class="form-check-input" type="checkbox" v-model="stable" /> Reserve space</label>
     <label><input class="form-check-input" type="checkbox" v-model="rtl" /> RTL</label>
@@ -36,6 +48,10 @@ const count = ref(8)
     aria-label="Queue"
     :visibility="visibility"
     :auto-hide-delay="delay"
+    :min-thumb-size="size || 24"
+    :max-thumb-size="size"
+    :thumb-drag="drag"
+    :track-click="click"
     :dir="rtl ? 'rtl' : 'ltr'"
     orientation="vertical"
     :scrollbar-gutter="stable ? 'stable' : 'overlay'"

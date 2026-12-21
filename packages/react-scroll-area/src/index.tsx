@@ -41,12 +41,16 @@ export const CScrollArea = forwardRef<ScrollAreaHandle, CScrollAreaProps>(
       autoHideDelay = 600,
       children,
       className,
+      maxThumbSize = 0,
+      minThumbSize = 24,
       onEdgeLeft,
       onEdgeReached,
       onScroll,
       orientation = 'both',
       overflowEdgeThreshold = 0,
       scrollbarGutter = 'overlay',
+      thumbDrag = true,
+      trackClick = true,
       visibility,
       ...attrs
     },
@@ -56,20 +60,42 @@ export const CScrollArea = forwardRef<ScrollAreaHandle, CScrollAreaProps>(
     const area = useRef<ScrollArea | null>(null)
 
     useClientLayoutEffect(() => {
-      const instance = mountScrollArea(root.current!, {
-        autoHide,
-        autoHideDelay,
-        orientation,
-        overflowEdgeThreshold,
-        scrollbarGutter,
-        visibility,
-      })
-      area.current = instance
-      return () => {
-        instance.dispose()
+      area.current = mountScrollArea(
+        root.current!,
+        {
+          autoHide,
+          autoHideDelay,
+          maxThumbSize,
+          minThumbSize,
+          orientation,
+          overflowEdgeThreshold,
+          scrollbarGutter,
+          thumbDrag,
+          trackClick,
+          visibility,
+        },
+        area.current,
+      )
+    }, [
+      autoHide,
+      autoHideDelay,
+      maxThumbSize,
+      minThumbSize,
+      orientation,
+      overflowEdgeThreshold,
+      scrollbarGutter,
+      thumbDrag,
+      trackClick,
+      visibility,
+    ])
+
+    useClientLayoutEffect(
+      () => () => {
+        area.current?.dispose()
         area.current = null
-      }
-    }, [autoHide, autoHideDelay, orientation, overflowEdgeThreshold, scrollbarGutter, visibility])
+      },
+      [],
+    )
 
     useClientLayoutEffect(
       () => listenToEdges(root.current!, onEdgeReached, onEdgeLeft),
@@ -80,6 +106,9 @@ export const CScrollArea = forwardRef<ScrollAreaHandle, CScrollAreaProps>(
       ref,
       () => ({
         viewport: area.current!.viewport,
+        getScrollProgress: () => area.current?.getScrollProgress() ?? { x: 0, y: 0 },
+        scrollToEdge: (edge: ScrollAreaEdge, behavior?: ScrollBehavior) =>
+          area.current?.scrollToEdge(edge, behavior),
         update: () => area.current?.update(),
       }),
       [],

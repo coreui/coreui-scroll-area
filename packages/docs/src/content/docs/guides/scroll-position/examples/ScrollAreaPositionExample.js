@@ -19,7 +19,12 @@ root.addEventListener('edgeReached.coreui.scroll-area', (event) => {
   if (event.detail.edge === 'bottom') loadMore()
 })
 const position = document.querySelector('#position')
-area.viewport.addEventListener('scroll', () => {
+const progress = document.querySelector('#progress')
+function measure() {
+  progress.textContent = Math.round(area.getScrollProgress().y * 100) + '%'
   position.textContent = Math.round(area.viewport.scrollTop) + ' px'
-})
-document.querySelector('#back').addEventListener('click', () => area.viewport.scrollTo({ top: 0 }))
+}
+area.viewport.addEventListener('scroll', measure)
+root.addEventListener('edgeLeft.coreui.scroll-area', measure)
+document.querySelector('#bottom').addEventListener('click', () => area.scrollToEdge('bottom'))
+document.querySelector('#back').addEventListener('click', () => area.scrollToEdge('top'))

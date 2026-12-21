@@ -1,9 +1,29 @@
+@property --cui-scroll-area-overflow-x-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --cui-scroll-area-overflow-x-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --cui-scroll-area-overflow-y-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --cui-scroll-area-overflow-y-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 .scroll-area {
   --cui-scroll-area-fade-duration: 150ms;
-  --cui-scroll-area-overflow-x-start: 0px;
-  --cui-scroll-area-overflow-x-end: 0px;
-  --cui-scroll-area-overflow-y-start: 0px;
-  --cui-scroll-area-overflow-y-end: 0px;
   --cui-scroll-area-size: 6px;
   --cui-scroll-area-track-color: transparent;
   --cui-scroll-area-thumb-color: color-mix(in srgb, currentColor 45%, transparent);

@@ -16,7 +16,9 @@ function scroll(event: Event) {
 
 function reset(area: ScrollAreaHandle) {
   area.update()
-  area.viewport.scrollTo({ top: 0 })
+  area.scrollToEdge('end', 'instant')
+  const progress: { x: number; y: number } = area.getScrollProgress()
+  return progress
 }
 
 const react = createRef<ScrollAreaHandle>()
@@ -25,6 +27,10 @@ createRoot(document.body).render(
     ref={react}
     visibility="scroll"
     autoHideDelay={250}
+    minThumbSize={12}
+    maxThumbSize={90}
+    thumbDrag={false}
+    trackClick={false}
     onEdgeReached={edge}
     onEdgeLeft={edge}
     onScroll={scroll}
@@ -45,6 +51,10 @@ h(
     ref: vue,
     visibility: 'auto',
     autoHideDelay: 250,
+    minThumbSize: 12,
+    maxThumbSize: 90,
+    thumbDrag: false,
+    trackClick: false,
     onEdgeLeft: edge,
     onEdgeReached: edge,
     onScroll: scroll,
@@ -65,6 +75,10 @@ if (vue.value) reset(vue.value)
       #area
       visibility="always"
       [autoHideDelay]="250"
+      [minThumbSize]="12"
+      [maxThumbSize]="90"
+      [thumbDrag]="false"
+      [trackClick]="false"
       (edgeReached)="edge($event)"
       (edgeLeft)="edge($event)"
       (viewportScroll)="scroll($event)"

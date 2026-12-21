@@ -4,6 +4,9 @@ import { useState } from 'react'
 
 export function ScrollAreaPlaygroundExample() {
   const [visibility, setVisibility] = useState<'hover' | 'scroll' | 'auto' | 'always'>('hover')
+  const [size, setSize] = useState(0)
+  const [drag, setDrag] = useState(true)
+  const [click, setClick] = useState(true)
   const [delay, setDelay] = useState(600)
   const [rtl, setRtl] = useState(false)
   const [stable, setStable] = useState(false)
@@ -36,6 +39,36 @@ export function ScrollAreaPlaygroundExample() {
             <option value="600">600 ms</option>
             <option value="1200">1200 ms</option>
           </select>
+        </label>
+        <label>
+          Thumb length
+          <select
+            className="form-select form-select-sm"
+            value={size}
+            onChange={(e) => setSize(Number(e.target.value))}
+          >
+            <option value="0">Automatic</option>
+            <option value="24">24 px</option>
+            <option value="48">48 px</option>
+          </select>
+        </label>
+        <label>
+          <input
+            className="form-check-input"
+            type="checkbox"
+            checked={drag}
+            onChange={(e) => setDrag(e.target.checked)}
+          />{' '}
+          Drag thumb
+        </label>
+        <label>
+          <input
+            className="form-check-input"
+            type="checkbox"
+            checked={click}
+            onChange={(e) => setClick(e.target.checked)}
+          />{' '}
+          Click track
         </label>
         <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setCount(2)}>
           Short list
@@ -73,6 +106,10 @@ export function ScrollAreaPlaygroundExample() {
         ariaLabel="Queue"
         visibility={visibility}
         autoHideDelay={delay}
+        minThumbSize={size || 24}
+        maxThumbSize={size}
+        thumbDrag={drag}
+        trackClick={click}
         dir={rtl ? 'rtl' : 'ltr'}
         orientation="vertical"
         scrollbarGutter={stable ? 'stable' : 'overlay'}

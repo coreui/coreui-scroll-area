@@ -12,8 +12,11 @@ const apps = new Map()
 for (const [framework, renderApp] of Object.entries(render)) {
   const html = await renderApp()
   test(`${framework} renders native scrolling on the server`, () => {
-    assert.match(html, /scroll-area-viewport/)
-    assert.match(html, /aria-label="Activity"/)
+    const viewport = html.match(/<div[^>]*class="scroll-area-viewport"[^>]*>/)?.[0]
+    assert.ok(viewport)
+    assert.match(viewport, /aria-label="Activity"/)
+    assert.match(viewport, /role="group"/)
+    assert.match(viewport, /tabindex="0"/i)
     assert.match(html, /scroll-area-content"><p>First<\/p>/)
     assert.doesNotMatch(html, /scroll-area-scrollbar|data-scroll-area/)
   })
@@ -189,6 +192,7 @@ for (const name of engines) {
                 await app.change({ visibility: 'scroll', autoHideDelay: 100, overflowEdgeThreshold: 0 })
                 viewport.scrollTop = viewport.scrollHeight
               })
+              await page.waitForFunction(() => edges.length > 0)
               await page.waitForSelector(
                 '.panel[data-scrollbar-visibility="scroll"][data-scrolling]:not([data-scroll-visible])',
               )
@@ -222,6 +226,62 @@ for (const name of engines) {
             await page.evaluate(() => app.change({ visibility: 'auto', autoHideDelay: 0 }))
           })
 
+          await t.test('exposes edge methods and updates thumb settings on the same track', async () => {
+            const thumb = tracks.locator('.scroll-area-thumb')
+            assert.deepEqual(
+              await page.evaluate(async () => {
+                const track = root.lastElementChild
+                const handle = app.handle()
+                await app.change({
+                  minThumbSize: 38,
+                  maxThumbSize: 38,
+                  thumbDrag: false,
+                  trackClick: false,
+                })
+                handle.scrollToEdge('bottom', 'instant')
+                const bottom = handle.getScrollProgress()
+                handle.scrollToEdge('top')
+                return [
+                  root.lastElementChild === track,
+                  track.firstElementChild.offsetHeight,
+                  bottom,
+                  handle.getScrollProgress(),
+                ]
+              }),
+              [true, 38, { x: 0, y: 1 }, { x: 0, y: 0 }],
+            )
+            await page.waitForFunction(() => {
+              const track = root.lastElementChild
+              return (
+                track.getBoundingClientRect().top === track.firstElementChild.getBoundingClientRect().top
+              )
+            })
+            const box = await tracks.boundingBox()
+            await page.mouse.move(box.x + 2, box.y + 2)
+            await page.mouse.down()
+            await page.mouse.move(box.x + 2, box.y + 40)
+            await page.mouse.up()
+            await page.mouse.click(box.x + 2, box.y + 100)
+            assert.equal(await page.evaluate(() => viewport.scrollTop), 0)
+            await page.evaluate(() =>
+              app.change({ minThumbSize: 8, maxThumbSize: 14, trackClick: true, thumbDrag: true }),
+            )
+            assert.equal(await thumb.evaluate((el) => el.offsetHeight), 14)
+            await page.mouse.click(box.x + 2, box.y + 100)
+            assert.ok((await page.evaluate(() => viewport.scrollTop)) > 0)
+          })
+
+          await t.test('recovers from invalid thumb limits', async () => {
+            await page.evaluate(() => app.change({ minThumbSize: 60, maxThumbSize: 10 }))
+            assert.equal(errors.length, 1)
+            assert.match(errors.shift(), /minThumbSize/)
+            assert.equal(
+              await tracks.locator('.scroll-area-thumb').evaluate((el) => el.offsetHeight),
+              24,
+            )
+            await page.evaluate(() => app.change({ minThumbSize: 24, maxThumbSize: 0 }))
+          })
+
           await t.test('reports invalid orientation and recovers on the next change', async () => {
             await page.evaluate(() => app.change({ orientation: 'diagonal' }))
             assert.equal(await tracks.count(), 2)
@@ -247,6 +307,15 @@ for (const name of engines) {
               true,
             )
           })
+          if (framework === 'angular') {
+            await t.test('skips change detection when no one listens to viewportScroll', async () => {
+              await page.goto('https://scroll-area.test/', { timeout: 6000 })
+              assert.equal(
+                await page.evaluate(async () => (await import('/app.js')).countScrollChecks()),
+                0,
+              )
+            })
+          }
           assert.deepEqual(errors, [])
         })
       }

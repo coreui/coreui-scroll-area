@@ -14,6 +14,18 @@
       "default": "600"
     },
     {
+      "name": "maxThumbSize",
+      "type": "number",
+      "description": "Maximum thumb length in pixels. Zero removes the upper limit. A positive maximum must be at least minThumbSize.",
+      "default": "0"
+    },
+    {
+      "name": "minThumbSize",
+      "type": "number",
+      "description": "Minimum thumb length in pixels, capped at half the track on short tracks.",
+      "default": "24"
+    },
+    {
       "name": "orientation",
       "type": "'vertical' | 'horizontal' | 'both'",
       "description": "Enable the specified axes. The other axis is hidden in a single-axis layout.",
@@ -30,6 +42,18 @@
       "type": "'overlay' | 'stable'",
       "description": "Use `stable` to reserve space for each enabled custom scrollbar, even while hidden. With `overlay`, tracks sit over the content.",
       "default": "overlay"
+    },
+    {
+      "name": "thumbDrag",
+      "type": "boolean",
+      "description": "Allow dragging the thumb.",
+      "default": "true"
+    },
+    {
+      "name": "trackClick",
+      "type": "boolean",
+      "description": "Scroll one viewport when the track outside the thumb is clicked.",
+      "default": "true"
     },
     {
       "name": "visibility",

@@ -7,15 +7,10 @@ const mode = document.querySelector('#mode')
 const delay = document.querySelector('#delay')
 const stable = document.querySelector('#stable')
 const rtl = document.querySelector('#rtl')
-function createArea() {
-  return new ScrollArea(root, {
-    visibility: mode.value,
-    autoHideDelay: Number(delay.value),
-    orientation: 'vertical',
-    scrollbarGutter: stable.checked ? 'stable' : 'overlay',
-  })
-}
-let area = createArea()
+const area = new ScrollArea(root, { orientation: 'vertical' })
+const size = document.querySelector('#size')
+const drag = document.querySelector('#drag')
+const click = document.querySelector('#click')
 
 function add() {
   const item = document.createElement('li')
@@ -26,15 +21,24 @@ function add() {
 function reset() {
   list.replaceChildren()
   for (let i = 0; i < 8; i++) add()
-  area.viewport.scrollTo({ top: 0 })
+  area.scrollToEdge('top')
 }
 
-for (const control of [mode, delay, stable]) {
-  control.addEventListener('change', () => {
-    area.dispose()
-    area = createArea()
-  })
-}
+mode.addEventListener('change', () => area.setVisibility(mode.value))
+delay.addEventListener('change', () => area.setAutoHideDelay(Number(delay.value)))
+size.addEventListener('change', () => {
+  const length = Number(size.value)
+  area.setThumbSizeLimits(length || 24, length)
+})
+drag.addEventListener('change', () => {
+  if (drag.checked) area.enableThumbDrag()
+  else area.disableThumbDrag()
+})
+click.addEventListener('change', () => {
+  if (click.checked) area.enableTrackClick()
+  else area.disableTrackClick()
+})
+stable.addEventListener('change', () => area.setScrollbarGutter(stable.checked ? 'stable' : 'overlay'))
 rtl.addEventListener('change', () => {
   root.dir = rtl.checked ? 'rtl' : 'ltr'
 })

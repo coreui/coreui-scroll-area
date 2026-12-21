@@ -32,7 +32,13 @@ For `hover` and `scroll`, `autoHideDelay` sets the wait before fading starts. Th
 
 ## Changing options
 
-Options are read at construction. Dispose of the old instance before creating a new one on the same root.
+Use setters on the instance to keep the same viewport and listeners. For example, `area.setVisibility('scroll')` changes the mode and `area.setThumbSizeLimits(24, 48)` updates both limits together. Changing the threshold or layout establishes a new edge state without emitting edge events.
+
+## Thumb size and interaction
+
+Choose **auto** visibility and **48 px** for **Thumb length**. Add items to compare the fixed length with **Automatic**. The example sets both limits to the selected length. The default `minThumbSize` is 24 px and the minimum is capped at half the track. A `maxThumbSize` of 0 removes the upper limit. A positive maximum must be at least the minimum.
+
+Turn off **Click track** to disable paging outside the thumb. Turn off **Drag thumb** to disable dragging independently. The `trackClick` and `thumbDrag` options leave wheel and keyboard scrolling available.
 
 ## Changing the content
 

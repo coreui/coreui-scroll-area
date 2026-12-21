@@ -4,6 +4,7 @@ name: "ScrollAreaComponent"
 description: "Options, events and access to the scrolling element in Angular."
 ---
 
+import ScrollAreaHandle from '@api/ScrollAreaHandle.api.json'
 import ScrollAreaComponent from '@api/ScrollAreaComponent.api.json'
 
 ## Inputs and outputs
@@ -16,6 +17,12 @@ Declare `#area` on the `c-scroll-area` component in your template.
 Once mounted, `area.viewport` is the scrolling element. Use its native `scrollTo()` and `scrollBy()` methods. See [Scroll position](/guides/scroll-position/).
 
 Call `area.update()` for an immediate measurement after a layout change.
+
+## Reference methods
+
+<Api data={ScrollAreaHandle} />
+
+Use the component inputs to update options on the same instance. See [Thumb size and interaction](/getting-started/playground/#thumb-size-and-interaction).
 
 ## Edge events
 

@@ -4,6 +4,7 @@ name: "CScrollArea"
 description: "Options, events and access to the scrolling element in React."
 ---
 
+import ScrollAreaHandle from '@api/ScrollAreaHandle.api.json'
 import CScrollArea from '@api/CScrollArea.api.json'
 
 ## Component
@@ -16,6 +17,12 @@ Pass a `ref` created with `useRef<ScrollAreaHandle>(null)` to `CScrollArea`.
 Once mounted, `area.current.viewport` is the scrolling element. Use its native `scrollTo()` and `scrollBy()` methods. See [Scroll position](/guides/scroll-position/).
 
 Call `area.current.update()` for an immediate measurement after a layout change.
+
+## Reference methods
+
+<Api data={ScrollAreaHandle} />
+
+Use the component props to update options on the same instance. See [Thumb size and interaction](/getting-started/playground/#thumb-size-and-interaction).
 
 ## Edge events
 

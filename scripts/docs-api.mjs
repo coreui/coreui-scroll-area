@@ -12,6 +12,11 @@ const descriptions = {
     'Fires when the distance from an edge exceeds the threshold. Receives top, bottom, start or end.',
   edgeReached:
     'Fires when the distance to an edge drops to or below the threshold. Receives top, bottom, start or end.',
+  maxThumbSize:
+    'Maximum thumb length in pixels. Zero removes the upper limit. A positive maximum must be at least minThumbSize.',
+  minThumbSize: 'Minimum thumb length in pixels, capped at half the track on short tracks.',
+  thumbDrag: 'Allow dragging the thumb.',
+  trackClick: 'Scroll one viewport when the track outside the thumb is clicked.',
   orientation: 'Enable the specified axes. The other axis is hidden in a single-axis layout.',
   overflowEdgeThreshold:
     'Show each edge attribute when the remaining distance exceeds this number of pixels. Use a finite, non-negative value.',
@@ -20,6 +25,24 @@ const descriptions = {
   viewport: 'The native scrolling element. Use its `scrollTop`, `scrollLeft` and `scrollTo()`.',
   update:
     'Measure immediately, for example after a stylesheet changes the scroll range without a resize or DOM mutation.',
+  getScrollProgress: 'Return logical x and y fractions from 0 to 1. Inactive axes return 0.',
+  scrollToEdge:
+    'Scroll to top, bottom, start or end on one axis. The optional behavior is auto, instant or smooth.',
+  setOrientation: 'Change the enabled axes without replacing the viewport.',
+  setScrollbarGutter: 'Switch between overlay and stable spacing.',
+  setVisibility: 'Switch between hover, scroll, auto and always.',
+  setAutoHideDelay: 'Change the delay before tracks start fading out, in milliseconds.',
+  setOverflowEdgeThreshold: 'Change the edge threshold in pixels without firing edge events.',
+  setThumbSizeLimits:
+    'Apply the minimum and maximum lengths together in pixels. Zero disables the maximum.',
+  setMinThumbSize: 'Change the minimum thumb length in pixels.',
+  setMaxThumbSize: 'Change the maximum thumb length in pixels. Zero removes the limit.',
+  enableAutoHide: 'Switch to hover visibility.',
+  disableAutoHide: 'Switch to auto visibility.',
+  enableThumbDrag: 'Allow dragging the thumb.',
+  disableThumbDrag: 'Stop dragging and ignore thumb presses.',
+  enableTrackClick: 'Allow clicks on the track to scroll one page.',
+  disableTrackClick: 'Ignore track clicks while preserving wheel and touch scrolling.',
   dispose: 'Disconnect observers, remove generated tracks and restore native scrolling.',
   getOrCreateInstance: 'Return the existing instance or create one. Options apply only at creation.',
   constructor: 'Create a scroll area on a root that has a viewport and a content element.',
@@ -56,7 +79,7 @@ const methods = members('ScrollArea')
         ') => ' +
         (member.type?.getText() ?? 'ScrollArea')
       : member.type.getText()
-    return { name, type, description: descriptions[name] }
+    return { name, type: type.replace(/\s+/g, ' '), description: descriptions[name] }
   })
 
 for (const framework of ['react', 'vue', 'angular']) {
@@ -78,6 +101,12 @@ for (const framework of ['react', 'vue', 'angular']) {
   for (const event of data.events ?? []) event.description ||= descriptions[event.name] ?? scroll
   for (const slot of data.slots ?? []) slot.description ||= 'Content inside the scrolling viewport.'
   await save(site, data)
+  await save(site, {
+    name: 'ScrollAreaHandle',
+    props: methods.filter((method) =>
+      ['viewport', 'getScrollProgress', 'scrollToEdge', 'update'].includes(method.name),
+    ),
+  })
 }
 await save('docs', { name: 'ScrollAreaOptions', props: options })
 await save('docs', { name: 'ScrollArea', props: methods })

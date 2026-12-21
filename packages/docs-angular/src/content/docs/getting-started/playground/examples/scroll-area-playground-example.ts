@@ -29,6 +29,37 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
           <option value="1200">1200 ms</option>
         </select></label
       >
+      <label
+        >Thumb length<select
+          class="form-select form-select-sm"
+          #lengthSelect
+          (change)="size.set(+lengthSelect.value)"
+        >
+          <option value="0">Automatic</option>
+          <option value="24">24 px</option>
+          <option value="48">48 px</option>
+        </select></label
+      >
+      <label
+        ><input
+          class="form-check-input"
+          type="checkbox"
+          #dragToggle
+          [checked]="drag()"
+          (change)="drag.set(dragToggle.checked)"
+        />
+        Drag thumb</label
+      >
+      <label
+        ><input
+          class="form-check-input"
+          type="checkbox"
+          #clickToggle
+          [checked]="clickTrack()"
+          (change)="clickTrack.set(clickToggle.checked)"
+        />
+        Click track</label
+      >
       <button type="button" class="btn btn-outline-primary btn-sm" (click)="items.set([1, 2])">
         Short list
       </button>
@@ -57,6 +88,10 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
       ariaLabel="Queue"
       [visibility]="visibility()"
       [autoHideDelay]="delay()"
+      [minThumbSize]="size() || 24"
+      [maxThumbSize]="size()"
+      [thumbDrag]="drag()"
+      [trackClick]="clickTrack()"
       [attr.dir]="rtl() ? 'rtl' : 'ltr'"
       orientation="vertical"
       [scrollbarGutter]="stable() ? 'stable' : 'overlay'"
@@ -74,6 +109,9 @@ export class ScrollAreaPlaygroundExample {
   readonly modes = ['hover', 'scroll', 'auto', 'always'] as const
   readonly visibility = signal<(typeof this.modes)[number]>('hover')
   readonly delay = signal(600)
+  readonly size = signal(0)
+  readonly drag = signal(true)
+  readonly clickTrack = signal(true)
   readonly rtl = signal(false)
   readonly stable = signal(false)
   readonly items = signal(Array.from({ length: 8 }, (_, i) => i + 1))

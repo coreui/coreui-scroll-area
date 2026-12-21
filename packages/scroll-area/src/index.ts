@@ -1,4 +1,13 @@
-import { isDelay, isGutter, isOrientation, isThreshold, isVisibility } from './options.js'
+import {
+  isDelay,
+  isGutter,
+  isOrientation,
+  isThreshold,
+  isVisibility,
+  readOptions,
+  type ResolvedOptions,
+  validLimits,
+} from './options.js'
 import { type EdgeChange, Scrollbar } from './scrollbar.js'
 
 export type ScrollAreaEdge = 'top' | 'bottom' | 'start' | 'end'
@@ -6,9 +15,13 @@ export type ScrollAreaEdge = 'top' | 'bottom' | 'start' | 'end'
 export interface ScrollAreaOptions {
   autoHide?: boolean
   autoHideDelay?: number
+  maxThumbSize?: number
+  minThumbSize?: number
   orientation?: 'vertical' | 'horizontal' | 'both'
   overflowEdgeThreshold?: number
   scrollbarGutter?: 'overlay' | 'stable'
+  thumbDrag?: boolean
+  trackClick?: boolean
   visibility?: 'hover' | 'scroll' | 'auto' | 'always'
 }
 
@@ -18,14 +31,13 @@ const scrollEndDelay = 600
 export class ScrollArea {
   readonly viewport: HTMLElement
   readonly #root: HTMLElement
-  readonly #bars: Scrollbar[]
+  #bars: Scrollbar[] = []
+  #barEvents = new AbortController()
   readonly #observer: ResizeObserver
   readonly #mutations: MutationObserver
   readonly #events = new AbortController()
-  readonly #autoHideDelay: number
-  readonly #mode: NonNullable<ScrollAreaOptions['visibility']>
+  readonly #options: ResolvedOptions
   readonly #changes: EdgeChange[] = []
-  readonly #orientation: NonNullable<ScrollAreaOptions['orientation']>
   #scrollTimer?: number
   #hideTimer?: number
   #frame = 0
@@ -51,67 +63,17 @@ export class ScrollArea {
       throw new TypeError('Expected .scroll-area > .scroll-area-viewport > .scroll-area-content')
     }
 
-    const {
-      coreuiAutoHide,
-      coreuiAutoHideDelay,
-      coreuiOrientation,
-      coreuiOverflowEdgeThreshold,
-      coreuiScrollbarGutter,
-      coreuiVisibility,
-    } = root.dataset
-    let autoHide = options.autoHide
-    if (autoHide === undefined) {
-      if (coreuiAutoHide !== undefined && coreuiAutoHide !== 'true' && coreuiAutoHide !== 'false') {
-        throw new TypeError('data-coreui-auto-hide must be true or false')
-      }
-      autoHide = coreuiAutoHide !== 'false'
-    }
-    const {
-      autoHideDelay = coreuiAutoHideDelay === undefined
-        ? 600
-        : Number(coreuiAutoHideDelay.trim() || NaN),
-      orientation = coreuiOrientation ?? 'both',
-      overflowEdgeThreshold: threshold = coreuiOverflowEdgeThreshold === undefined
-        ? 0
-        : Number(coreuiOverflowEdgeThreshold.trim() || NaN),
-      scrollbarGutter: gutter = coreuiScrollbarGutter ?? 'overlay',
-    } = options
-    const mode =
-      options.visibility === undefined
-        ? ((options.autoHide === undefined ? coreuiVisibility : undefined) ??
-          (autoHide ? 'hover' : 'auto'))
-        : options.visibility
-    if (!isVisibility(mode)) throw new TypeError('visibility must be hover, scroll, auto or always')
-    if (!isDelay(autoHideDelay)) throw new TypeError('autoHideDelay must be between 0 and 2147483647 ms')
-    if (!isThreshold(threshold))
-      throw new TypeError('overflowEdgeThreshold must be a non-negative finite number')
-    if (!isGutter(gutter)) throw new TypeError('scrollbarGutter must be overlay or stable')
-    if (typeof autoHide !== 'boolean') throw new TypeError('autoHide must be a boolean')
-    if (!isOrientation(orientation)) {
-      throw new TypeError('orientation must be vertical, horizontal or both')
-    }
-
+    this.#options = readOptions(root.dataset, options)
     this.#root = root
     this.viewport = viewport
-    this.#mode = mode
-    this.#autoHideDelay = autoHideDelay
-    this.#orientation = orientation
     const { signal } = this.#events
-    const directions = ['vertical', 'horizontal'] as const
-    this.#bars = directions
-      .filter((axis) => orientation === 'both' || orientation === axis)
-      .map((axis) => new Scrollbar(viewport, axis, threshold, signal, this.#capture, this.#pan))
-
-    root.dataset.scrollArea = orientation
-    root.dataset.scrollbarVisibility = mode
-    root.dataset.scrollbarGutter = gutter
-    root.append(...this.#bars.map((bar) => bar.track))
-    instances.set(root, this)
+    root.dataset.scrollbarVisibility = this.#options.visibility
+    root.dataset.scrollbarGutter = this.#options.scrollbarGutter
     this.#observer = new ResizeObserver(this.#schedule)
-    for (const element of [viewport, content, ...this.#bars.map((bar) => bar.track)]) {
-      this.#observer.observe(element)
-    }
-
+    this.#observer.observe(viewport)
+    this.#observer.observe(content)
+    this.#mountBars()
+    instances.set(root, this)
     this.#mutations = new MutationObserver((records) => {
       if (records.some(({ target }) => content.contains(target)) || this.#directionChanged) {
         this.#schedule()
@@ -148,39 +110,153 @@ export class ScrollArea {
       },
       { signal, passive: true },
     )
-    if (mode === 'hover') {
-      for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
-        root.addEventListener(event, () => this.#activity(), { signal })
-      }
+    for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
+      root.addEventListener(
+        event,
+        () => {
+          if (this.#options.visibility === 'hover') this.#activity()
+        },
+        { signal },
+      )
     }
     this.update()
     this.#visibility()
   }
 
-  update(): void {
+  getScrollProgress(): { x: number; y: number } {
+    const progress = { x: 0, y: 0 }
+    if (!this.#events.signal.aborted) {
+      for (const bar of this.#bars) progress[bar.axis] = bar.progress
+    }
+    return progress
+  }
+
+  scrollToEdge(edge: ScrollAreaEdge, behavior: ScrollBehavior = 'auto'): void {
+    if (edge !== 'top' && edge !== 'bottom' && edge !== 'start' && edge !== 'end')
+      throw new TypeError('edge must be top, bottom, start or end')
+    if (behavior !== 'auto' && behavior !== 'instant' && behavior !== 'smooth')
+      throw new TypeError('behavior must be auto, instant or smooth')
     if (this.#events.signal.aborted) return
-    const viewport = this.viewport
-    const root = this.#root
-    const rtl = getComputedStyle(viewport).direction === 'rtl'
-    const x =
-      this.#orientation !== 'vertical' &&
-      viewport.clientWidth > 0 &&
-      viewport.scrollWidth > viewport.clientWidth
-    const y =
-      this.#orientation !== 'horizontal' &&
-      viewport.clientHeight > 0 &&
-      viewport.scrollHeight > viewport.clientHeight
-    root.toggleAttribute('data-scroll-rtl', rtl)
-    root.toggleAttribute('data-overflow-x', x)
-    root.toggleAttribute('data-overflow-y', y)
-    viewport.tabIndex = x || y ? 0 : -1
-    for (const bar of this.#bars) bar.measure(rtl, this.#changes, this.#mode === 'always')
-    this.#notify()
+    const { viewport } = this
+    const { orientation } = this.#options
+    if (edge === 'top' || edge === 'bottom') {
+      if (orientation !== 'horizontal')
+        viewport.scrollTo({ top: edge === 'top' ? 0 : viewport.scrollHeight, behavior })
+    } else if (orientation !== 'vertical') {
+      const rtl = getComputedStyle(viewport).direction === 'rtl'
+      viewport.scrollTo({
+        left: edge === 'start' ? 0 : rtl ? -viewport.scrollWidth : viewport.scrollWidth,
+        behavior,
+      })
+    }
+  }
+
+  setOrientation(value: NonNullable<ScrollAreaOptions['orientation']>): void {
+    if (!isOrientation(value)) throw new TypeError('orientation must be vertical, horizontal or both')
+    if (this.#events.signal.aborted || this.#options.orientation === value) return
+    this.#options.orientation = value
+    this.#barEvents.abort()
+    this.#barEvents = new AbortController()
+    for (const bar of this.#bars) {
+      this.#observer.unobserve(bar.track)
+      bar.dispose()
+    }
+    this.#mountBars()
+    this.#measure('reset')
+  }
+
+  setScrollbarGutter(value: NonNullable<ScrollAreaOptions['scrollbarGutter']>): void {
+    if (!isGutter(value)) throw new TypeError('scrollbarGutter must be overlay or stable')
+    if (this.#events.signal.aborted || this.#options.scrollbarGutter === value) return
+    this.#dragging?.stop()
+    this.#options.scrollbarGutter = value
+    this.#root.dataset.scrollbarGutter = value
+    this.#measure('reset')
+  }
+
+  setOverflowEdgeThreshold(value: number): void {
+    if (!isThreshold(value))
+      throw new TypeError('overflowEdgeThreshold must be a non-negative finite number')
+    if (this.#events.signal.aborted || this.#options.overflowEdgeThreshold === value) return
+    this.#options.overflowEdgeThreshold = value
+    this.#measure('reset')
+  }
+
+  setThumbSizeLimits(min: number, max: number): void {
+    if (!validLimits(min, max)) throw new TypeError('Invalid minThumbSize or maxThumbSize')
+    if (
+      this.#events.signal.aborted ||
+      (min === this.#options.minThumbSize && max === this.#options.maxThumbSize)
+    )
+      return
+    this.#dragging?.stop()
+    this.#options.minThumbSize = min
+    this.#options.maxThumbSize = max
+    this.#measure('visual')
+  }
+
+  setMinThumbSize(value: number): void {
+    this.setThumbSizeLimits(value, this.#options.maxThumbSize)
+  }
+
+  setMaxThumbSize(value: number): void {
+    this.setThumbSizeLimits(this.#options.minThumbSize, value)
+  }
+
+  setVisibility(value: NonNullable<ScrollAreaOptions['visibility']>): void {
+    if (!isVisibility(value)) throw new TypeError('visibility must be hover, scroll, auto or always')
+    if (this.#events.signal.aborted || this.#options.visibility === value) return
+    this.#dragging?.stop()
+    window.clearTimeout(this.#hideTimer)
+    this.#options.visibility = value
+    this.#root.dataset.scrollbarVisibility = value
+    this.#visibility()
+    this.#measure('visual')
+  }
+
+  setAutoHideDelay(value: number): void {
+    if (!isDelay(value)) throw new TypeError('autoHideDelay must be between 0 and 2147483647 ms')
+    if (this.#events.signal.aborted || this.#options.autoHideDelay === value) return
+    this.#options.autoHideDelay = value
+    if (this.#root.hasAttribute('data-scroll-visible')) this.#activity()
+  }
+
+  enableAutoHide(): void {
+    this.setVisibility('hover')
+  }
+
+  disableAutoHide(): void {
+    this.setVisibility('auto')
+  }
+
+  enableThumbDrag(): void {
+    this.#options.thumbDrag = true
+  }
+
+  disableThumbDrag(): void {
+    if (!this.#options.thumbDrag) return
+    this.#options.thumbDrag = false
+    this.#dragging?.stop('thumb')
+  }
+
+  enableTrackClick(): void {
+    this.#options.trackClick = true
+  }
+
+  disableTrackClick(): void {
+    if (!this.#options.trackClick) return
+    this.#options.trackClick = false
+    this.#dragging?.stop('page')
+  }
+
+  update(): void {
+    this.#measure('update')
   }
 
   dispose(): void {
     if (this.#events.signal.aborted) return
     this.#events.abort()
+    this.#barEvents.abort()
     this.#changes.length = 0
     this.#observer.disconnect()
     this.#mutations.disconnect()
@@ -203,6 +279,52 @@ export class ScrollArea {
       this.#root.removeAttribute('data-' + attr)
     }
     this.viewport.tabIndex = 0
+  }
+
+  #mountBars(): void {
+    const { orientation } = this.#options
+    this.#root.dataset.scrollArea = orientation
+    const directions = ['vertical', 'horizontal'] as const
+    this.#bars = directions
+      .filter((axis) => orientation === 'both' || orientation === axis)
+      .map(
+        (axis) =>
+          new Scrollbar(
+            this.viewport,
+            axis,
+            this.#options,
+            this.#barEvents.signal,
+            this.#capture,
+            this.#pan,
+          ),
+      )
+    for (const bar of this.#bars) {
+      this.#root.append(bar.track)
+      this.#observer.observe(bar.track)
+    }
+  }
+
+  #measure(mode: 'update' | 'reset' | 'visual'): void {
+    if (this.#events.signal.aborted) return
+    if (mode === 'reset') this.#changes.length = 0
+    const viewport = this.viewport
+    const root = this.#root
+    const rtl = getComputedStyle(viewport).direction === 'rtl'
+    const x =
+      this.#options.orientation !== 'vertical' &&
+      viewport.clientWidth > 0 &&
+      viewport.scrollWidth > viewport.clientWidth
+    const y =
+      this.#options.orientation !== 'horizontal' &&
+      viewport.clientHeight > 0 &&
+      viewport.scrollHeight > viewport.clientHeight
+    root.toggleAttribute('data-scroll-rtl', rtl)
+    root.toggleAttribute('data-overflow-x', x)
+    root.toggleAttribute('data-overflow-y', y)
+    viewport.tabIndex = x || y ? 0 : -1
+    const changes = mode === 'visual' ? undefined : this.#changes
+    for (const bar of this.#bars) bar.measure(rtl, changes, mode === 'reset')
+    if (mode === 'update') this.#notify()
   }
 
   get #directionChanged(): boolean {
@@ -245,19 +367,19 @@ export class ScrollArea {
   }
 
   #activity(): void {
-    if (this.#mode === 'auto' || this.#mode === 'always') return
+    if (this.#options.visibility === 'auto' || this.#options.visibility === 'always') return
     window.clearTimeout(this.#hideTimer)
     this.#root.toggleAttribute('data-scroll-visible', true)
-    this.#hideTimer = window.setTimeout(() => this.#visibility(), this.#autoHideDelay)
+    this.#hideTimer = window.setTimeout(() => this.#visibility(), this.#options.autoHideDelay)
   }
 
   #visibility(): void {
     this.#root.toggleAttribute(
       'data-scroll-visible',
-      this.#mode === 'auto' ||
-        this.#mode === 'always' ||
+      this.#options.visibility === 'auto' ||
+        this.#options.visibility === 'always' ||
         !!this.#dragging ||
-        (this.#mode === 'hover' && this.#root.matches(':hover, :focus-within')),
+        (this.#options.visibility === 'hover' && this.#root.matches(':hover, :focus-within')),
     )
   }
 }

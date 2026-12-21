@@ -1,5 +1,5 @@
 import '@angular/compiler'
-import { Component, signal, ViewChild } from '@angular/core'
+import { ChangeDetectionStrategy, Component, signal, ViewChild } from '@angular/core'
 import { bootstrapApplication, provideClientHydration } from '@angular/platform-browser'
 import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
 
@@ -8,6 +8,10 @@ class App {
     ariaLabel: 'Activity',
     autoHide: true,
     autoHideDelay: 600,
+    maxThumbSize: 0,
+    minThumbSize: 24,
+    thumbDrag: true,
+    trackClick: true,
     orientation: 'both',
     overflowEdgeThreshold: 0,
     scrollbarGutter: 'overlay',
@@ -28,6 +32,8 @@ Component({
     [ariaLabel]="options().ariaLabel" [ariaLabelledby]="options().ariaLabelledby"
     [orientation]="options().orientation" [autoHide]="options().autoHide"
     [overflowEdgeThreshold]="options().overflowEdgeThreshold" [scrollbarGutter]="options().scrollbarGutter"
+    [minThumbSize]="options().minThumbSize" [maxThumbSize]="options().maxThumbSize"
+    [thumbDrag]="options().thumbDrag" [trackClick]="options().trackClick"
     [visibility]="options().visibility" [autoHideDelay]="options().autoHideDelay"
     (edgeReached)="recordEdge('reached',$event)" (edgeLeft)="recordEdge('left',$event)"
     (viewportScroll)="record($event)"><p>First</p></c-scroll-area>`,
@@ -35,6 +41,32 @@ Component({
 
 export function view(context, providers = []) {
   return bootstrapApplication(App, { providers: [provideClientHydration(), ...providers] }, context)
+}
+
+export async function countScrollChecks() {
+  class Parent {
+    checks = 0
+    ngDoCheck() {
+      this.checks++
+    }
+  }
+  Component({
+    selector: 'app-root',
+    imports: [ScrollAreaComponent],
+    changeDetection: ChangeDetectionStrategy.Default,
+    template: '<c-scroll-area style="height:120px"><p>First</p></c-scroll-area>',
+  })(Parent)
+  const app = await bootstrapApplication(Parent)
+  try {
+    await app.whenStable()
+    const parent = app.components[0].instance
+    const before = parent.checks
+    document.querySelector('.scroll-area-viewport').dispatchEvent(new Event('scroll'))
+    await app.whenStable()
+    return parent.checks - before
+  } finally {
+    app.destroy()
+  }
 }
 
 export async function hydrate() {
