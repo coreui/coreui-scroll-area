@@ -4,8 +4,14 @@
     {
       "name": "autoHide",
       "type": "boolean",
-      "description": "Start fading the tracks out after 600 ms of inactivity outside the area. Set to `false` to show them whenever content overflows.",
+      "description": "Use hover for true and auto for false when visibility is omitted.",
       "default": "true"
+    },
+    {
+      "name": "autoHideDelay",
+      "type": "number",
+      "description": "Delay in milliseconds before hover or scroll tracks start fading out. Accepts values from 0 to 2147483647.",
+      "default": "600"
     },
     {
       "name": "orientation",
@@ -24,6 +30,12 @@
       "type": "'overlay' | 'stable'",
       "description": "Use `stable` to reserve space for each enabled custom scrollbar, even while hidden. With `overlay`, tracks sit over the content.",
       "default": "overlay"
+    },
+    {
+      "name": "visibility",
+      "type": "'hover' | 'scroll' | 'auto' | 'always'",
+      "description": "Choose hover, scroll, auto or always. An explicit mode overrides autoHide.",
+      "default": "hover"
     }
   ]
 }

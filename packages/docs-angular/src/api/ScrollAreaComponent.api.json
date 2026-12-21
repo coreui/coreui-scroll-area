@@ -21,7 +21,15 @@
       "name": "autoHide",
       "type": "boolean",
       "default": "true",
-      "description": "Start fading the tracks out after 600 ms of inactivity outside the area. Set to `false` to show them whenever content overflows.",
+      "description": "Use hover for true and auto for false when visibility is omitted.",
+      "since": null,
+      "deprecated": null
+    },
+    {
+      "name": "autoHideDelay",
+      "type": "number",
+      "default": "600",
+      "description": "Delay in milliseconds before hover or scroll tracks start fading out. Accepts values from 0 to 2147483647.",
       "since": null,
       "deprecated": null
     },
@@ -48,9 +56,39 @@
       "description": "Use `stable` to reserve space for each enabled custom scrollbar, even while hidden. With `overlay`, tracks sit over the content.",
       "since": null,
       "deprecated": null
+    },
+    {
+      "name": "visibility",
+      "type": "'hover' | 'scroll' | 'auto' | 'always'",
+      "default": "hover",
+      "description": "Choose hover, scroll, auto or always. An explicit mode overrides autoHide.",
+      "since": null,
+      "deprecated": null
     }
   ],
   "events": [
+    {
+      "name": "edgeLeft",
+      "description": "Fires when the distance from an edge exceeds the threshold. Receives top, bottom, start or end.",
+      "properties": [
+        {
+          "name": "$event",
+          "type": "ScrollAreaEdge",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "edgeReached",
+      "description": "Fires when the distance to an edge drops to or below the threshold. Receives top, bottom, start or end.",
+      "properties": [
+        {
+          "name": "$event",
+          "type": "ScrollAreaEdge",
+          "description": ""
+        }
+      ]
+    },
     {
       "name": "viewportScroll",
       "description": "Receives the original scroll event from the viewport.",

@@ -1,13 +1,21 @@
 ---
 title: "Scroll Area Scroll position"
 name: "Scroll position"
-description: "Read the native scroll event and scroll to the top with a button."
+description: "Load more rows at the bottom, read the scroll position and return to the top."
 ---
 
 import ScrollAreaPositionExample from './examples/ScrollAreaPositionExample.astro'
 import markup from './examples/ScrollAreaPositionExample.html?raw'
 import script from './examples/ScrollAreaPositionExample.js?raw'
 import '@coreui/scroll-area/styles.css'
+
+## Infinite scroll
+
+Scroll to the bottom to append ten older versions at a time, up to 50. The example uses local data. When fetching pages, ignore requests while a fetch is in progress and stop after the last page.
+
+`edgeReached.coreui.scroll-area` fires when an edge comes within `overflowEdgeThreshold` pixels. `edgeLeft.coreui.scroll-area` fires when it moves farther away. Listen on the root and read `event.detail.edge` for `top`, `bottom`, `start` or `end`. In RTL, `start` is on the right.
+
+The first measurement is silent. Appending rows moves the bottom away from the viewport, so reaching it again can load another page. Make sure the first page fills the viewport with enough content to scroll.
 
 ## Read the offset
 

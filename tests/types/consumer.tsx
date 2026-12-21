@@ -1,10 +1,14 @@
 import { Component } from '@angular/core'
 import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
-import { CScrollArea, type ScrollAreaHandle } from '@coreui/react-scroll-area'
+import { CScrollArea, type ScrollAreaEdge, type ScrollAreaHandle } from '@coreui/react-scroll-area'
 import { CScrollArea as VueScrollArea } from '@coreui/vue-scroll-area'
 import { createRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { h, ref } from 'vue'
+
+function edge(value: ScrollAreaEdge) {
+  return value
+}
 
 function scroll(event: Event) {
   return event.target
@@ -19,6 +23,10 @@ const react = createRef<ScrollAreaHandle>()
 createRoot(document.body).render(
   <CScrollArea
     ref={react}
+    visibility="scroll"
+    autoHideDelay={250}
+    onEdgeReached={edge}
+    onEdgeLeft={edge}
     onScroll={scroll}
     ariaLabel="Updates"
     orientation="vertical"
@@ -35,6 +43,10 @@ h(
   VueScrollArea,
   {
     ref: vue,
+    visibility: 'auto',
+    autoHideDelay: 250,
+    onEdgeLeft: edge,
+    onEdgeReached: edge,
     onScroll: scroll,
     ariaLabel: 'Updates',
     orientation: 'vertical',
@@ -51,6 +63,10 @@ if (vue.value) reset(vue.value)
   template: `
     <c-scroll-area
       #area
+      visibility="always"
+      [autoHideDelay]="250"
+      (edgeReached)="edge($event)"
+      (edgeLeft)="edge($event)"
       (viewportScroll)="scroll($event)"
       ariaLabel="Updates"
       orientation="vertical"
@@ -63,6 +79,7 @@ if (vue.value) reset(vue.value)
   `,
 })
 export class Consumer {
+  readonly edge = edge
   readonly reset = reset
   readonly scroll = scroll
 }

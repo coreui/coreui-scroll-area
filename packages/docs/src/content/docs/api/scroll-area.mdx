@@ -17,7 +17,7 @@ const area = ScrollArea.getOrCreateInstance(root, { orientation: 'vertical' })
 
 <Api data={ScrollAreaOptions} />
 
-Options passed at creation take precedence over `data-coreui-orientation`, `data-coreui-auto-hide`, `data-coreui-overflow-edge-threshold` and `data-coreui-scrollbar-gutter`. Use `true` or `false` for auto-hide and a non-negative number of pixels for the threshold.
+Options passed at creation take precedence over `data-coreui-visibility`, `data-coreui-auto-hide-delay`, `data-coreui-orientation`, `data-coreui-auto-hide`, `data-coreui-overflow-edge-threshold` and `data-coreui-scrollbar-gutter`. Use `true` or `false` for auto-hide and a non-negative number of pixels for the threshold.
 
 ## Instance
 
@@ -28,6 +28,12 @@ Options passed at creation take precedence over `data-coreui-orientation`, `data
 ## Events
 
 Listen for the native `scroll` event on `area.viewport`. Remove your own listeners before teardown. See [Scroll position](/guides/scroll-position/).
+
+## Edge events
+
+`edgeReached.coreui.scroll-area` fires when an edge comes within `overflowEdgeThreshold` pixels. `edgeLeft.coreui.scroll-area` fires when it moves farther away. Listen on the root and read `event.detail.edge` for `top`, `bottom`, `start` or `end`. In RTL, `start` is on the right.
+
+Each crossing fires once. Initial measurement and axes without overflow are silent. Resizing or editing content can also cross the threshold. These events do not bubble. See [Infinite scroll](/guides/scroll-position/#infinite-scroll).
 
 ## Layout changes
 

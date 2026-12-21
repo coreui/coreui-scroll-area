@@ -1,14 +1,20 @@
-import type { ScrollArea, ScrollAreaOptions } from '@coreui/scroll-area'
-import { mountScrollArea, type ScrollAreaHandle, viewportAttributes } from '@coreui/scroll-area/adapters'
+import type { ScrollArea, ScrollAreaEdge, ScrollAreaOptions } from '@coreui/scroll-area'
+import {
+  listenToEdges,
+  mountScrollArea,
+  type ScrollAreaHandle,
+  viewportAttributes,
+} from '@coreui/scroll-area/adapters'
 import { computed, defineComponent, h, onMounted, type PropType, useTemplateRef, watch } from 'vue'
 
-export type { ScrollAreaHandle }
+export type { ScrollAreaEdge, ScrollAreaHandle }
 export const CScrollArea = defineComponent({
   name: 'CScrollArea',
   props: {
     ariaLabel: String,
     ariaLabelledby: String,
     autoHide: { type: Boolean, default: true },
+    autoHideDelay: { type: Number, default: 600 },
     orientation: {
       type: String as PropType<NonNullable<ScrollAreaOptions['orientation']>>,
       default: 'both',
@@ -18,10 +24,15 @@ export const CScrollArea = defineComponent({
       type: String as PropType<NonNullable<ScrollAreaOptions['scrollbarGutter']>>,
       default: 'overlay',
     },
+    visibility: String as PropType<NonNullable<ScrollAreaOptions['visibility']>>,
   },
-  emits: { scroll: (_event: Event) => true },
+  emits: {
+    edgeLeft: (_edge: ScrollAreaEdge) => true,
+    edgeReached: (_edge: ScrollAreaEdge) => true,
+    scroll: (_event: Event) => true,
+  },
   expose: ['viewport', 'update'],
-  setup(props) {
+  setup(props, { emit }) {
     const root = useTemplateRef<HTMLDivElement>('root')
     const viewport = useTemplateRef<HTMLDivElement>('element')
     let area: ScrollArea | undefined
@@ -31,19 +42,35 @@ export const CScrollArea = defineComponent({
         () =>
           [
             props.autoHide,
+            props.autoHideDelay,
             props.orientation,
             props.overflowEdgeThreshold,
             props.scrollbarGutter,
+            props.visibility,
           ] as const,
-        ([autoHide, orientation, overflowEdgeThreshold, scrollbarGutter], _previous, onCleanup) => {
+        (
+          [autoHide, autoHideDelay, orientation, overflowEdgeThreshold, scrollbarGutter, visibility],
+          _previous,
+          onCleanup,
+        ) => {
           const instance = mountScrollArea(root.value!, {
             autoHide,
+            autoHideDelay,
             orientation,
             overflowEdgeThreshold,
             scrollbarGutter,
+            visibility,
           })
           area = instance
-          onCleanup(() => instance.dispose())
+          const stop = listenToEdges(
+            root.value!,
+            (edge) => emit('edgeReached', edge),
+            (edge) => emit('edgeLeft', edge),
+          )
+          onCleanup(() => {
+            stop()
+            instance.dispose()
+          })
         },
         { immediate: true, flush: 'post' },
       )

@@ -3,7 +3,8 @@ import '@coreui/scroll-area/styles.css'
 import { useState } from 'react'
 
 export function ScrollAreaPlaygroundExample() {
-  const [hide, setHide] = useState(false)
+  const [visibility, setVisibility] = useState<'hover' | 'scroll' | 'auto' | 'always'>('hover')
+  const [delay, setDelay] = useState(600)
   const [rtl, setRtl] = useState(false)
   const [stable, setStable] = useState(false)
   const [count, setCount] = useState(8)
@@ -11,14 +12,34 @@ export function ScrollAreaPlaygroundExample() {
     <>
       <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
         <label>
-          <input
-            className="form-check-input"
-            type="checkbox"
-            checked={hide}
-            onChange={(event) => setHide(event.target.checked)}
-          />{' '}
-          Auto-hide
+          Visibility
+          <select
+            className="form-select form-select-sm"
+            value={visibility}
+            onChange={(event) => setVisibility(event.target.value as typeof visibility)}
+          >
+            <option value="hover">hover</option>
+            <option value="scroll">scroll</option>
+            <option value="auto">auto</option>
+            <option value="always">always</option>
+          </select>
         </label>
+        <label>
+          Hide delay
+          <select
+            className="form-select form-select-sm"
+            value={delay}
+            onChange={(event) => setDelay(Number(event.target.value))}
+          >
+            <option value="0">0 ms</option>
+            <option value="300">300 ms</option>
+            <option value="600">600 ms</option>
+            <option value="1200">1200 ms</option>
+          </select>
+        </label>
+        <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setCount(2)}>
+          Short list
+        </button>
         <label>
           <input
             className="form-check-input"
@@ -50,7 +71,8 @@ export function ScrollAreaPlaygroundExample() {
       </div>
       <CScrollArea
         ariaLabel="Queue"
-        autoHide={hide}
+        visibility={visibility}
+        autoHideDelay={delay}
         dir={rtl ? 'rtl' : 'ltr'}
         orientation="vertical"
         scrollbarGutter={stable ? 'stable' : 'overlay'}

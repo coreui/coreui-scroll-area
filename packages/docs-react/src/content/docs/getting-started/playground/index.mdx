@@ -1,23 +1,35 @@
 ---
 title: "React Scroll Area Playground"
 name: "Playground"
-description: "Try automatic hiding and watch the thumb adapt to a changing list."
+description: "Choose when scrollbars appear and watch the thumb adapt to a changing list."
 ---
 
 import { ScrollAreaPlaygroundExample } from './examples/ScrollAreaPlaygroundExample'
 import ScrollAreaPlaygroundExampleRaw from './examples/ScrollAreaPlaygroundExample.tsx?raw'
 import '@coreui/scroll-area/styles.css'
 
-Add a few tasks to make the thumb shorter, then reset the list to eight items.
-Turn on **Reserve space** to move the track beside the content. Toggle **RTL** to move it to the other side. Enable **Auto-hide**, hover over the list and move the pointer away to see the track fade in and out. Keyboard focus inside the list keeps it visible.
+Choose **scroll** and move the pointer over the list. Scroll to reveal the track, then change **Hide delay** and try again. Choose **Short list** to compare **auto** and **always** without overflow. **Reset** restores eight items.
+
+Use **Reserve space** to move the track beside the content and **RTL** to switch sides.
 
 <Example code={ScrollAreaPlaygroundExampleRaw} name="ScrollAreaPlaygroundExample" componentName="React Scroll Area">
   <ScrollAreaPlaygroundExample client:only="react" />
 </Example>
 
+## Visibility
+
+| Mode | When the scrollbar appears |
+| --- | --- |
+| `hover` (default) | On hover, keyboard focus, scrolling or dragging. |
+| `scroll` | On scrolling or dragging. Hover and focus alone leave it hidden. |
+| `auto` | Whenever content overflows on that axis. |
+| `always` | On each enabled axis. A full, inactive thumb indicates that the content fits. |
+
+For `hover` and `scroll`, `autoHideDelay` sets the wait before fading starts. The default is 600 ms. Zero removes the wait. The [fade duration](/guides/customizing/) is independent. System scrollbars follow device settings.
+
 ## Changing options
 
-Bind `autoHide` to component state. The viewport stays mounted when the option changes.
+Bind `visibility` and `autoHideDelay` to component state. The viewport stays mounted when options change.
 
 ## Changing the content
 

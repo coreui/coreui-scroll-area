@@ -50,6 +50,24 @@ async function check(page, url, route) {
     assert.equal(size, route === 'guides/customizing' ? '9px' : '6px', url)
     if (route === 'guides/rtl') await demo.locator('[data-scroll-rtl]').waitFor()
     if (route === 'getting-started/playground') {
+      const mode = demo.getByLabel('Visibility')
+      await demo.getByLabel('Hide delay').selectOption('300')
+      await mode.selectOption('scroll')
+      await demo.locator('[data-scrollbar-visibility="scroll"]').waitFor()
+      await demo.locator('.scroll-area-viewport').evaluate((el) => (el.scrollTop = 42))
+      await demo.locator('[data-scroll-visible][data-scrolling]').waitFor()
+      await page.waitForFunction(() =>
+        document.querySelector('.docs-example [data-scrolling]:not([data-scroll-visible])'),
+      )
+      await mode.selectOption('always')
+      await demo.getByRole('button', { name: 'Short list' }).click()
+      await demo
+        .locator('[data-scrollbar-visibility="always"]:not([data-overflow-y]) .scroll-area-thumb')
+        .waitFor()
+      await mode.selectOption('auto')
+      await demo.locator('.scroll-area-thumb').waitFor({ state: 'hidden' })
+      await demo.getByRole('button', { name: 'Reset' }).click()
+      await demo.locator('[data-overflow-y]').waitFor()
       await demo.getByLabel('Reserve space').check()
       await demo.locator('[data-scrollbar-gutter="stable"]').waitFor()
       await demo.getByLabel('RTL').check()
@@ -77,6 +95,17 @@ async function check(page, url, route) {
       await demo.getByRole('button', { name: 'Back to top' }).click()
       await demo.getByText('0 px', { exact: true }).waitFor()
       assert.equal(await viewport.evaluate((el) => el.scrollTop), 0)
+      assert.equal(await area.locator('li').count(), 10)
+      for (const count of [20, 30, 40, 50]) {
+        await demo.locator('[data-overflow-y-end]').waitFor()
+        await viewport.evaluate((el) => (el.scrollTop = el.scrollHeight))
+        await demo.getByText(count + ' of 50', { exact: true }).waitFor()
+        assert.equal(await area.locator('li').count(), count)
+      }
+      await demo.locator('[data-overflow-y-end]').waitFor()
+      await viewport.evaluate((el) => (el.scrollTop = el.scrollHeight))
+      await demo.locator('.scroll-area:not([data-overflow-y-end])').waitFor()
+      assert.equal(await area.locator('li').count(), 50)
     }
   }
 }

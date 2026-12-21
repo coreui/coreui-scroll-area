@@ -5,9 +5,33 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
   imports: [ScrollAreaComponent],
   template: ` <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
       <label
-        ><input #toggle class="form-check-input" type="checkbox" (change)="hide.set(toggle.checked)" />
-        Auto-hide</label
+        >Visibility<select
+          class="form-select form-select-sm"
+          #mode
+          (change)="visibility.set(modes[mode.selectedIndex])"
+        >
+          <option value="hover">hover</option>
+          <option value="scroll">scroll</option>
+          <option value="auto">auto</option>
+          <option value="always">always</option>
+        </select></label
       >
+      <label
+        >Hide delay<select
+          class="form-select form-select-sm"
+          #delaySelect
+          [value]="delay()"
+          (change)="delay.set(+delaySelect.value)"
+        >
+          <option value="0">0 ms</option>
+          <option value="300">300 ms</option>
+          <option value="600">600 ms</option>
+          <option value="1200">1200 ms</option>
+        </select></label
+      >
+      <button type="button" class="btn btn-outline-primary btn-sm" (click)="items.set([1, 2])">
+        Short list
+      </button>
       <label
         ><input
           #reserve
@@ -31,7 +55,8 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
     </div>
     <c-scroll-area
       ariaLabel="Queue"
-      [autoHide]="hide()"
+      [visibility]="visibility()"
+      [autoHideDelay]="delay()"
       [attr.dir]="rtl() ? 'rtl' : 'ltr'"
       orientation="vertical"
       [scrollbarGutter]="stable() ? 'stable' : 'overlay'"
@@ -46,7 +71,9 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
     </c-scroll-area>`,
 })
 export class ScrollAreaPlaygroundExample {
-  readonly hide = signal(false)
+  readonly modes = ['hover', 'scroll', 'auto', 'always'] as const
+  readonly visibility = signal<(typeof this.modes)[number]>('hover')
+  readonly delay = signal(600)
   readonly rtl = signal(false)
   readonly stable = signal(false)
   readonly items = signal(Array.from({ length: 8 }, (_, i) => i + 1))
@@ -54,6 +81,6 @@ export class ScrollAreaPlaygroundExample {
     this.items.update((items) => [...items, items.length + 1])
   }
   reset() {
-    this.items.update((items) => items.slice(0, 8))
+    this.items.set(Array.from({ length: 8 }, (_, i) => i + 1))
   }
 }

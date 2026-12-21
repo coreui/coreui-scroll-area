@@ -11,3 +11,11 @@ export function isThreshold(value: unknown): value is number {
 export function isGutter(value: unknown): value is NonNullable<ScrollAreaOptions['scrollbarGutter']> {
   return value === 'overlay' || value === 'stable'
 }
+
+export function isVisibility(value: unknown): value is NonNullable<ScrollAreaOptions['visibility']> {
+  return value === 'hover' || value === 'scroll' || value === 'auto' || value === 'always'
+}
+
+export function isDelay(value: unknown): value is number {
+  return isThreshold(value) && value <= 2147483647
+}

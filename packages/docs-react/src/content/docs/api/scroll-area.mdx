@@ -17,6 +17,12 @@ Once mounted, `area.current.viewport` is the scrolling element. Use its native `
 
 Call `area.current.update()` for an immediate measurement after a layout change.
 
+## Edge events
+
+`onEdgeReached` fires when an edge comes within `overflowEdgeThreshold` pixels. `onEdgeLeft` fires when it moves farther away. The handler receives `top`, `bottom`, `start` or `end`. In RTL, `start` is on the right.
+
+Each crossing fires once. Initial measurement and axes without overflow are silent. Resizing or editing content can also cross the threshold. See [Infinite scroll](/guides/scroll-position/#infinite-scroll).
+
 ## Layout changes
 
 Changes to the size, text, child elements and inherited `dir` are measured automatically. Use `update()` when an external stylesheet changes the scroll range without a resize or DOM mutation. See [Right to left](/guides/rtl/) and [Customizing](/guides/customizing/).

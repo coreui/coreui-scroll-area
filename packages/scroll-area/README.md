@@ -48,12 +48,14 @@ The script initializes elements marked with `data-coreui-scroll-area` once the d
 
 | Option | HTML attribute | Default | Values |
 | --- | --- | --- | --- |
+| `visibility` | `data-coreui-visibility` | `hover` | `hover`, `scroll`, `auto` or `always` |
+| `autoHideDelay` | `data-coreui-auto-hide-delay` | `600` | 0 to 2147483647 ms |
 | `autoHide` | `data-coreui-auto-hide` | `true` | `true` or `false` |
 | `orientation` | `data-coreui-orientation` | `'both'` | `'vertical'`, `'horizontal'`, `'both'` |
 | `overflowEdgeThreshold` | `data-coreui-overflow-edge-threshold` | `0` | Finite non-negative number of pixels |
 | `scrollbarGutter` | `data-coreui-scrollbar-gutter` | `'overlay'` | `'overlay'` or `'stable'` |
 
-JavaScript options take precedence over attributes. With auto-hide enabled, tracks appear on hover, focus, scroll and drag, and begin fading out after 600 ms of inactivity outside the area. With it disabled, each track stays visible as long as that axis overflows. A single-axis layout hides overflow on the other axis, so ensure all content fits in that dimension.
+JavaScript options take precedence over attributes. The default `hover` mode shows tracks on hover, focus, scroll and drag. Use `scroll` for scrolling and dragging alone. Both wait for `autoHideDelay` before fading out. Use `auto` to show tracks on overflowing axes and `always` to keep an inactive thumb on axes without overflow. If you omit `visibility`, `autoHide` maps true to `hover` and false to `auto`. A single-axis layout hides overflow on the other axis, so ensure all content fits in that dimension.
 
 ## API
 
@@ -103,3 +105,7 @@ Place the root between the sidebar header and footer. Use the existing list as t
 ```
 
 Add `sidebar-scroll` to the root and set `data-coreui-orientation="vertical"`.
+
+## Edge events
+
+Listen on the root for `edgeReached.coreui.scroll-area` and `edgeLeft.coreui.scroll-area`. Read `event.detail.edge` for `top`, `bottom`, `start` or `end`. The events fire once per crossing of `overflowEdgeThreshold`, including layout changes. The first measurement and axes without overflow are silent. Events do not bubble.

@@ -63,6 +63,7 @@ for (const name of engines) {
             content: css + '.panel{width:240px} p{margin:0;height:700px;width:500px}',
           })
           await page.evaluate(async () => {
+            window.edges = []
             window.events = []
             window.root = document.querySelector('.panel')
             window.viewport = root.querySelector('.scroll-area-viewport')
@@ -78,6 +79,7 @@ for (const name of engines) {
           const tracks = page.locator('.panel > .scroll-area-scrollbar')
 
           await t.test('hydrates the server viewport and projects content once', async () => {
+            assert.deepEqual(await page.evaluate(() => edges), [])
             assert.equal(await tracks.count(), 2)
             assert.equal(await page.getByRole('group', { name: 'Activity' }).count(), 1)
             assert.equal(
@@ -177,6 +179,47 @@ for (const name of engines) {
               await page.evaluate(() => [viewport.clientWidth, viewport.scrollTop]),
               [240, 25],
             )
+          })
+
+          await t.test(
+            'forwards edge changes once and changes visibility without resetting scroll',
+            async () => {
+              await page.evaluate(async () => {
+                edges.length = 0
+                await app.change({ visibility: 'scroll', autoHideDelay: 100, overflowEdgeThreshold: 0 })
+                viewport.scrollTop = viewport.scrollHeight
+              })
+              await page.waitForSelector(
+                '.panel[data-scrollbar-visibility="scroll"][data-scrolling]:not([data-scroll-visible])',
+              )
+              assert.deepEqual(await page.evaluate(() => edges), ['reached:bottom'])
+              await page.evaluate(async () => {
+                await app.change({ ariaLabel: 'History' })
+                item.style.height = '600px'
+                app.handle().update()
+              })
+              await page.waitForFunction(() => edges.length === 2)
+              assert.deepEqual(
+                await page.evaluate(async () => {
+                  await app.change({ visibility: 'always' })
+                  return [
+                    root.dataset.scrollbarVisibility,
+                    app.handle().viewport === viewport,
+                    viewport.scrollTop,
+                    ...edges,
+                  ]
+                }),
+                ['always', true, 380, 'reached:bottom', 'left:bottom'],
+              )
+            },
+          )
+
+          await t.test('reports invalid visibility and delay and uses the defaults', async () => {
+            await page.evaluate(() => app.change({ visibility: 'never', autoHideDelay: -1 }))
+            assert.equal(errors.length, 1)
+            assert.match(errors.shift(), /autoHideDelay.*visibility/)
+            assert.equal(await page.locator('.panel').getAttribute('data-scrollbar-visibility'), 'hover')
+            await page.evaluate(() => app.change({ visibility: 'auto', autoHideDelay: 0 }))
           })
 
           await t.test('reports invalid orientation and recovers on the next change', async () => {

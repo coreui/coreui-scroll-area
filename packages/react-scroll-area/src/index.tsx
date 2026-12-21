@@ -1,7 +1,12 @@
 'use client'
 
-import type { ScrollArea, ScrollAreaOptions } from '@coreui/scroll-area'
-import { mountScrollArea, type ScrollAreaHandle, viewportAttributes } from '@coreui/scroll-area/adapters'
+import type { ScrollArea, ScrollAreaEdge, ScrollAreaOptions } from '@coreui/scroll-area'
+import {
+  listenToEdges,
+  mountScrollArea,
+  type ScrollAreaHandle,
+  viewportAttributes,
+} from '@coreui/scroll-area/adapters'
 import {
   forwardRef,
   type HTMLAttributes,
@@ -11,13 +16,15 @@ import {
   useRef,
 } from 'react'
 
-export type { ScrollAreaHandle }
+export type { ScrollAreaEdge, ScrollAreaHandle }
 export interface CScrollAreaProps
   extends
     ScrollAreaOptions,
     Omit<HTMLAttributes<HTMLDivElement>, 'onScroll' | 'dangerouslySetInnerHTML'> {
   ariaLabel?: string
   ariaLabelledby?: string
+  onEdgeLeft?: (edge: ScrollAreaEdge) => void
+  onEdgeReached?: (edge: ScrollAreaEdge) => void
   onScroll?: (event: Event) => void
 }
 
@@ -31,12 +38,16 @@ export const CScrollArea = forwardRef<ScrollAreaHandle, CScrollAreaProps>(
       ariaLabel = label,
       ariaLabelledby = labelledby,
       autoHide = true,
+      autoHideDelay = 600,
       children,
       className,
+      onEdgeLeft,
+      onEdgeReached,
       onScroll,
       orientation = 'both',
       overflowEdgeThreshold = 0,
       scrollbarGutter = 'overlay',
+      visibility,
       ...attrs
     },
     ref,
@@ -47,16 +58,23 @@ export const CScrollArea = forwardRef<ScrollAreaHandle, CScrollAreaProps>(
     useClientLayoutEffect(() => {
       const instance = mountScrollArea(root.current!, {
         autoHide,
+        autoHideDelay,
         orientation,
         overflowEdgeThreshold,
         scrollbarGutter,
+        visibility,
       })
       area.current = instance
       return () => {
         instance.dispose()
         area.current = null
       }
-    }, [autoHide, orientation, overflowEdgeThreshold, scrollbarGutter])
+    }, [autoHide, autoHideDelay, orientation, overflowEdgeThreshold, scrollbarGutter, visibility])
+
+    useClientLayoutEffect(
+      () => listenToEdges(root.current!, onEdgeReached, onEdgeLeft),
+      [onEdgeReached, onEdgeLeft],
+    )
 
     useImperativeHandle(
       ref,

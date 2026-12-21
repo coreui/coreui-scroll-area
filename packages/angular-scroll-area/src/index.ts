@@ -10,8 +10,15 @@ import {
   output,
   viewChild,
 } from '@angular/core'
-import type { ScrollArea, ScrollAreaOptions } from '@coreui/scroll-area'
-import { mountScrollArea, type ScrollAreaHandle, viewportAttributes } from '@coreui/scroll-area/adapters'
+import type { ScrollArea, ScrollAreaEdge, ScrollAreaOptions } from '@coreui/scroll-area'
+import {
+  listenToEdges,
+  mountScrollArea,
+  type ScrollAreaHandle,
+  viewportAttributes,
+} from '@coreui/scroll-area/adapters'
+
+export type { ScrollAreaEdge }
 
 @Component({
   selector: 'c-scroll-area',
@@ -36,9 +43,13 @@ export class ScrollAreaComponent implements ScrollAreaHandle {
   readonly ariaLabel = input<string>()
   readonly ariaLabelledby = input<string>()
   readonly autoHide = input(true, { transform: booleanAttribute })
+  readonly autoHideDelay = input(600)
   readonly orientation = input<NonNullable<ScrollAreaOptions['orientation']>>('both')
   readonly overflowEdgeThreshold = input(0)
   readonly scrollbarGutter = input<NonNullable<ScrollAreaOptions['scrollbarGutter']>>('overlay')
+  readonly visibility = input<NonNullable<ScrollAreaOptions['visibility']>>()
+  readonly edgeLeft = output<ScrollAreaEdge>()
+  readonly edgeReached = output<ScrollAreaEdge>()
   readonly viewportScroll = output<Event>()
 
   private readonly root = inject<ElementRef<HTMLElement>>(ElementRef)
@@ -53,12 +64,22 @@ export class ScrollAreaComponent implements ScrollAreaHandle {
     afterRenderEffect((onCleanup) => {
       const instance = mountScrollArea(this.root.nativeElement, {
         autoHide: this.autoHide(),
+        autoHideDelay: this.autoHideDelay(),
         orientation: this.orientation(),
         overflowEdgeThreshold: this.overflowEdgeThreshold(),
         scrollbarGutter: this.scrollbarGutter(),
+        visibility: this.visibility(),
       })
       this.area = instance
-      onCleanup(() => instance.dispose())
+      const stop = listenToEdges(
+        this.root.nativeElement,
+        (edge) => this.edgeReached.emit(edge),
+        (edge) => this.edgeLeft.emit(edge),
+      )
+      onCleanup(() => {
+        stop()
+        instance.dispose()
+      })
     })
   }
 

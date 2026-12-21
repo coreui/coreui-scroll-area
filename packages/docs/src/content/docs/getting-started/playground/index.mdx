@@ -1,7 +1,7 @@
 ---
 title: "Scroll Area Playground"
 name: "Playground"
-description: "Try automatic hiding and watch the thumb adapt to a changing list."
+description: "Choose when scrollbars appear and watch the thumb adapt to a changing list."
 ---
 
 import ScrollAreaPlaygroundExample from './examples/ScrollAreaPlaygroundExample.astro'
@@ -9,14 +9,26 @@ import markup from './examples/ScrollAreaPlaygroundExample.html?raw'
 import script from './examples/ScrollAreaPlaygroundExample.js?raw'
 import '@coreui/scroll-area/styles.css'
 
-Add a few tasks to make the thumb shorter, then reset the list to eight items.
-Turn on **Reserve space** to move the track beside the content. Toggle **RTL** to move it to the other side. Enable **Auto-hide**, hover over the list and move the pointer away to see the track fade in and out. Keyboard focus inside the list keeps it visible.
+Choose **scroll** and move the pointer over the list. Scroll to reveal the track, then change **Hide delay** and try again. Choose **Short list** to compare **auto** and **always** without overflow. **Reset** restores eight items.
+
+Use **Reserve space** to move the track beside the content and **RTL** to switch sides.
 
 <Example code={markup} />
 
 <ScrollAreaPlaygroundExample />
 
 <Code code={script} lang="js" />
+
+## Visibility
+
+| Mode | When the scrollbar appears |
+| --- | --- |
+| `hover` (default) | On hover, keyboard focus, scrolling or dragging. |
+| `scroll` | On scrolling or dragging. Hover and focus alone leave it hidden. |
+| `auto` | Whenever content overflows on that axis. |
+| `always` | On each enabled axis. A full, inactive thumb indicates that the content fits. |
+
+For `hover` and `scroll`, `autoHideDelay` sets the wait before fading starts. The default is 600 ms. Zero removes the wait. The [fade duration](/guides/customizing/) is independent. System scrollbars follow device settings.
 
 ## Changing options
 

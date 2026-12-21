@@ -1,3 +1,10 @@
+import type { ScrollAreaEdge } from './index.js'
+
+export interface EdgeChange {
+  edge: ScrollAreaEdge
+  reached: boolean
+}
+
 interface Gesture {
   id: number
   start: number
@@ -19,6 +26,8 @@ export class Scrollbar {
   readonly #endEdge: string
   readonly #capture: (bar: Scrollbar, active: boolean) => boolean
   readonly #pan: (dx: number, dy: number, unit?: number) => boolean
+  #atStart: boolean | undefined
+  #atEnd: boolean | undefined
   #gesture: Gesture | undefined
   #rtl = false
   #range = 0
@@ -66,31 +75,50 @@ export class Scrollbar {
     }
   }
 
-  measure(rtl: boolean): void {
-    const viewport = this.#viewport
+  get rangeChanged(): boolean {
+    return this.#range !== this.#currentRange
+  }
+
+  measure(rtl: boolean, changes: EdgeChange[], always: boolean): void {
     const size = this.#size
-    const total = this.#horizontal ? viewport.scrollWidth : viewport.scrollHeight
     const length = this.#horizontal ? this.track.clientWidth : this.track.clientHeight
     this.#rtl = rtl && this.#horizontal
-    this.#range = size ? Math.max(0, total - size) : 0
+    this.#range = this.#currentRange
     this.#length = length
     if (!length || !size || !this.#range) {
       this.#travel = 0
       this.#stop()
-      this.position()
+      if (always) {
+        this.#thumb.style[this.#horizontal ? 'width' : 'height'] = '100%'
+        this.#thumb.style.transform = ''
+      }
+      this.position(changes)
       return
     }
-    const thumb = Math.min(length, Math.max(Math.min(24, length / 2), (length * size) / total))
+    const thumb = Math.min(
+      length,
+      Math.max(Math.min(24, length / 2), (length * size) / (this.#range + size)),
+    )
     this.#travel = length - thumb
     this.#thumb.style[this.#horizontal ? 'width' : 'height'] = thumb + 'px'
-    this.position()
+    this.position(changes)
   }
 
-  position(): void {
+  position(changes?: EdgeChange[]): void {
     const position = this.#offset
     const start = this.#rtl ? this.#range - position : position
-    this.#edge(this.#startEdge, start)
-    this.#edge(this.#endEdge, this.#range - start)
+    const atStart = this.#edge(this.#startEdge, start)
+    const atEnd = this.#edge(this.#endEdge, this.#range - start)
+    if (changes) {
+      if (this.#range && this.#atStart !== undefined && atStart !== this.#atStart) {
+        changes.push({ edge: this.#horizontal ? 'start' : 'top', reached: atStart })
+      }
+      if (this.#range && this.#atEnd !== undefined && atEnd !== this.#atEnd) {
+        changes.push({ edge: this.#horizontal ? 'end' : 'bottom', reached: atEnd })
+      }
+      this.#atStart = this.#range ? atStart : undefined
+      this.#atEnd = this.#range ? atEnd : undefined
+    }
     if (!this.#travel) return
     const offset = (position / this.#range) * this.#travel
     this.#thumb.style.transform = (this.#horizontal ? 'translateX(' : 'translateY(') + offset + 'px)'
@@ -105,9 +133,17 @@ export class Scrollbar {
     }
   }
 
-  #edge(edge: string, distance: number): void {
-    this.#root.toggleAttribute('data-' + edge, distance > this.#threshold)
+  #edge(edge: string, distance: number): boolean {
+    const reached = distance <= this.#threshold
+    this.#root.toggleAttribute('data-' + edge, !reached)
     this.#root.style.setProperty('--cui-scroll-area-' + edge, distance + 'px')
+    return reached
+  }
+
+  get #currentRange(): number {
+    const size = this.#size
+    const total = this.#horizontal ? this.#viewport.scrollWidth : this.#viewport.scrollHeight
+    return size ? Math.max(0, total - size) : 0
   }
 
   get #size(): number {

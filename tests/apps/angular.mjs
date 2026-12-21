@@ -7,10 +7,14 @@ class App {
   options = signal({
     ariaLabel: 'Activity',
     autoHide: true,
+    autoHideDelay: 600,
     orientation: 'both',
     overflowEdgeThreshold: 0,
     scrollbarGutter: 'overlay',
   })
+  recordEdge(name, edge) {
+    window.edges.push(name + ':' + edge)
+  }
   record(event) {
     window.events.push(event)
   }
@@ -24,6 +28,8 @@ Component({
     [ariaLabel]="options().ariaLabel" [ariaLabelledby]="options().ariaLabelledby"
     [orientation]="options().orientation" [autoHide]="options().autoHide"
     [overflowEdgeThreshold]="options().overflowEdgeThreshold" [scrollbarGutter]="options().scrollbarGutter"
+    [visibility]="options().visibility" [autoHideDelay]="options().autoHideDelay"
+    (edgeReached)="recordEdge('reached',$event)" (edgeLeft)="recordEdge('left',$event)"
     (viewportScroll)="record($event)"><p>First</p></c-scroll-area>`,
 })(App)
 

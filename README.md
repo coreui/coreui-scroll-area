@@ -10,12 +10,12 @@ Run `npm run docs:dev` for JavaScript or `npm run dev -w packages/docs-react` fo
 
 Run `npm run docs:test` with the Playwright browsers installed to exercise the built pages and examples. The Angular docs compile a full copy of the adapter for Astro. The library package keeps its partial compilation for Angular applications.
 
-| Package | Entry point | Scroll event |
-| --- | --- | --- |
-| [@coreui/scroll-area](packages/scroll-area/README.md) | `new ScrollArea(root)` or standalone HTML | `viewport.addEventListener('scroll', fn)` |
-| [@coreui/react-scroll-area](packages/react-scroll-area/README.md) | `<CScrollArea>` | `onScroll` |
-| [@coreui/vue-scroll-area](packages/vue-scroll-area/README.md) | `<CScrollArea>` | `@scroll` |
-| [@coreui/angular-scroll-area](packages/angular-scroll-area/README.md) | `<c-scroll-area>` | `(viewportScroll)` |
+| Package | Entry point | Scroll event | Edge events |
+| --- | --- | --- | --- |
+| [@coreui/scroll-area](packages/scroll-area/README.md) | `new ScrollArea(root)` or standalone HTML | `viewport.addEventListener('scroll', fn)` | `edgeReached.coreui.scroll-area`, `edgeLeft.coreui.scroll-area` on the root |
+| [@coreui/react-scroll-area](packages/react-scroll-area/README.md) | `<CScrollArea>` | `onScroll` | `onEdgeReached`, `onEdgeLeft` |
+| [@coreui/vue-scroll-area](packages/vue-scroll-area/README.md) | `<CScrollArea>` | `@scroll` | `@edge-reached`, `@edge-left` |
+| [@coreui/angular-scroll-area](packages/angular-scroll-area/README.md) | `<c-scroll-area>` | `(viewportScroll)` | `(edgeReached)`, `(edgeLeft)` |
 
 Load `@coreui/scroll-area/styles.css` once. The components create the viewport and content wrapper, then attach the scrollbars in the browser. Do not initialize the same component with the standalone script. See the [interactive vanilla demo](demo/index.html) for styling, RTL and resizing examples.
 

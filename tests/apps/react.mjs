@@ -17,6 +17,8 @@ export function view() {
         className: 'panel',
         style: { height: '120px' },
         ref,
+        onEdgeReached: (edge) => window.edges.push('reached:' + edge),
+        onEdgeLeft: (edge) => window.edges.push('left:' + edge),
         onScroll: (event) => window.events.push(event),
       },
       h('p', null, 'First'),

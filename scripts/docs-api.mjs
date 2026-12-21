@@ -4,8 +4,14 @@ import ts from 'typescript'
 const descriptions = {
   ariaLabel: 'Accessible name for the viewport.',
   ariaLabelledby: 'IDs of the elements that name the viewport. Takes precedence over a direct label.',
-  autoHide:
-    'Start fading the tracks out after 600 ms of inactivity outside the area. Set to `false` to show them whenever content overflows.',
+  autoHide: 'Use hover for true and auto for false when visibility is omitted.',
+  autoHideDelay:
+    'Delay in milliseconds before hover or scroll tracks start fading out. Accepts values from 0 to 2147483647.',
+  visibility: 'Choose hover, scroll, auto or always. An explicit mode overrides autoHide.',
+  edgeLeft:
+    'Fires when the distance from an edge exceeds the threshold. Receives top, bottom, start or end.',
+  edgeReached:
+    'Fires when the distance to an edge drops to or below the threshold. Receives top, bottom, start or end.',
   orientation: 'Enable the specified axes. The other axis is hidden in a single-axis layout.',
   overflowEdgeThreshold:
     'Show each edge attribute when the remaining distance exceeds this number of pixels. Use a finite, non-negative value.',
@@ -59,14 +65,17 @@ for (const framework of ['react', 'vue', 'angular']) {
   const data = JSON.parse(await read(site + '/src/api/' + name + '.api.json'))
   for (const prop of data.props) {
     prop.description ||= prop.name === 'onScroll' ? scroll : descriptions[prop.name]
+    if (prop.name === 'onEdgeLeft') prop.description = descriptions.edgeLeft
+    if (prop.name === 'onEdgeReached') prop.description = descriptions.edgeReached
     const option = options.find((item) => item.name === prop.name)
     if (option) {
       prop.type = option.type
-      prop.default = String(prop.default)
+      if (prop.default != null) prop.default = String(prop.default)
+      if (prop.name === 'visibility') prop.default = 'hover'
       if (framework === 'react') option.default = prop.default
     }
   }
-  for (const event of data.events ?? []) event.description ||= scroll
+  for (const event of data.events ?? []) event.description ||= descriptions[event.name] ?? scroll
   for (const slot of data.slots ?? []) slot.description ||= 'Content inside the scrolling viewport.'
   await save(site, data)
 }
