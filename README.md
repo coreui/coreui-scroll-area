@@ -2,6 +2,12 @@
 
 Native scrolling with customizable overlay scrollbars. The React, Vue and Angular components share the vanilla implementation and stylesheet. Each package includes TypeScript declarations.
 
+## Documentation
+
+After `npm ci`, run `npm run docs:build` and open `docs/dist/index.html` in a browser. The page works offline and includes interactive examples, setup instructions for each framework, the API reference and CSS customization. The [example sources](docs/examples) are also available individually.
+
+With the Playwright browsers installed, run `npm run docs:test` to rebuild the page and check the examples in Chromium, Firefox and WebKit.
+
 | Package | Entry point | Scroll event |
 | --- | --- | --- |
 | [@coreui/scroll-area](packages/scroll-area/README.md) | `new ScrollArea(root)` or standalone HTML | `viewport.addEventListener('scroll', fn)` |

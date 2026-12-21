@@ -8,6 +8,8 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces",
+    "docs:build": "npm run build && node docs/build.mjs",
+    "docs:test": "npm run docs:build && node docs/verify.mjs",
     "lint": "npm run build && ngc -p tests/types/tsconfig.json --noEmit && prettier --check .",
     "test": "npm run build && node --test --test-concurrency=1 packages/scroll-area/tests/*.test.mjs tests/*.test.mjs"
   },

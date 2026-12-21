@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Use CoreUI Scroll Area with JavaScript, React, Vue or Angular. Try interactive examples and customize native scrolling."
+    />
+    <title>Scroll Area · CoreUI Documentation</title>
+    <style>
+      /* styles */
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#overview">Skip to content</a>
+    <header>
+      <div class="container bar">
+        <a href="#overview" class="brand">
+          <svg
+            width="30"
+            height="32"
+            viewBox="0 0 26 28"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            aria-hidden="true"
+          >
+            <path d="M22 8 13 3 3 8v12l10 5 9-5M18 11l-5-3-5 3v6l5 3 5-3" />
+          </svg>
+          CoreUI
+        </a>
+        <span class="product">Documentation</span>
+        <a class="repo" href="https://github.com/coreui/coreui-scroll-area">
+          GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11" /></svg>
+        </a>
+        <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.5 14a9 9 0 0 1-10.6-10.6A9 9 0 1 0 20.5 14Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div class="container layout">
+      <nav aria-label="On this page">
+        <button id="contents" aria-expanded="false" aria-controls="sections">
+          On this page
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" />
+          </svg>
+        </button>
+        <div class="nav-inner" id="sections">
+          <div class="caption">Getting started</div>
+          <a href="#overview" aria-current="location">Overview</a>
+          <a href="#installation">Installation</a>
+          <a href="#usage">Basic usage</a>
+          <div class="caption">Examples</div>
+          <a href="#orientation">Orientation</a>
+          <a href="#scrolling">Scroll position</a>
+          <a href="#direction">Right to left</a>
+          <div class="caption">Reference</div>
+          <a href="#api">API</a>
+          <a href="#accessibility">Accessibility</a>
+          <a href="#customizing">Customizing</a>
+        </div>
+      </nav>
+      <main>
+        <section id="overview">
+          <h1>Scroll Area</h1>
+          <p class="lead">
+            Customize the scrollbars on a native scrolling container. Keep keyboard navigation, wheel
+            scrolling and touch gestures in the browser.
+          </p>
+          <div class="frameworks" role="group" aria-label="Example framework">
+            <button data-framework="vanilla" aria-pressed="true">
+              <svg viewBox="0 0 22 22" aria-hidden="true">
+                <rect width="22" height="22" rx="3" fill="#f7df1e" />
+                <text x="5" y="18" font-size="13" font-weight="800" fill="#222">JS</text></svg
+              >Vanilla JS
+            </button>
+            <button data-framework="react" aria-pressed="false">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="#159fc5"
+                stroke-width="1.5"
+              >
+                <circle cx="12" cy="12" r="1.7" fill="#159fc5" />
+                <ellipse cx="12" cy="12" rx="11" ry="4.3" />
+                <ellipse cx="12" cy="12" rx="11" ry="4.3" transform="rotate(60 12 12)" />
+                <ellipse cx="12" cy="12" rx="11" ry="4.3" transform="rotate(120 12 12)" /></svg
+              >React
+            </button>
+            <button data-framework="vue" aria-pressed="false">
+              <svg viewBox="0 0 24 22" aria-hidden="true">
+                <path fill="#42b883" d="M0 1h8l4 7 4-7h8L12 22Z" />
+                <path fill="#34495e" d="M4.6 1H9l3 5 3-5h4.4L12 14Z" /></svg
+              >Vue
+            </button>
+            <button data-framework="angular" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#df1855" d="M12 0 1 4l2 15 9 5 9-5 2-15Z" />
+                <path
+                  fill="none"
+                  stroke="white"
+                  stroke-width="2.2"
+                  d="m6.8 17 5.2-12 5.2 12M9 13h6"
+                /></svg
+              >Angular
+            </button>
+          </div>
+          <div class="example">
+            <div class="toolbar">
+              <strong>Preview</strong>
+              <label><input id="hide" type="checkbox" role="switch" />Auto-hide</label>
+              <label><input id="rtl" type="checkbox" role="switch" />RTL</label>
+            </div>
+            <div class="canvas">{{files}}</div>
+            <div class="actions">
+              <button id="source" aria-expanded="false" aria-controls="snippet">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" />
+                </svg>
+                <span>Show code</span>
+              </button>
+              <button id="top">Back to top ↑</button>
+            </div>
+            <div id="snippet" hidden>
+              <p>
+                Copy the example with the current settings. The file icons, sizes and spacing are preview
+                styles.
+              </p>
+              <pre><code id="sample"></code></pre>
+            </div>
+          </div>
+          <p class="hint">
+            Drag the thumb, click the track or focus the list and press Page Down. The preview uses the
+            shared JavaScript engine. Select a framework to change the code and setup instructions.
+          </p>
+        </section>
+
+        <section id="installation">
+          <h2>Installation</h2>
+          <p>
+            Build the packages from a local checkout of <code>coreui-scroll-area</code>. Use Node.js
+            24.15 or later in the 24.x line, or Node.js 26 or later.
+          </p>
+          <pre><code>npm ci
+npm run build
+npm pack --workspaces</code></pre>
+          <p>
+            In a sibling application, install <span id="install-target"></span> from the generated
+            archives.
+          </p>
+          <pre><code id="install"></code></pre>
+          <p data-for="vanilla">
+            For plain HTML, copy <code>styles.css</code> and <code>coreui-scroll-area.min.js</code> from
+            <code>node_modules/@coreui/scroll-area/dist/</code> next to your HTML file. The example loads
+            both assets.
+          </p>
+          <p data-for="react vue">
+            Import <code>@coreui/scroll-area/styles.css</code> once in your application, as shown in the
+            example. The component manages its own instance.
+          </p>
+          <div data-for="angular">
+            <p>
+              Add the shared CSS to your global stylesheet. Import <code>FilesComponent</code> in the
+              parent and render <code>&lt;app-files /&gt;</code>.
+            </p>
+            <pre><code>@import "@coreui/scroll-area/styles.css";</code></pre>
+          </div>
+        </section>
+
+        <section id="usage">
+          <h2>Basic usage</h2>
+          <p>
+            Set a height on the root or place it in a constrained grid or flex layout. A container that
+            grows with its content has nothing to scroll.
+            <a id="open-example" href="#snippet">View the <span class="framework-name"></span> example</a
+            >.
+          </p>
+          <div data-for="vanilla">
+            <h3>Standalone HTML</h3>
+            <p>
+              Use one direct <code>.scroll-area-viewport</code> inside <code>.scroll-area</code> and one
+              direct <code>.scroll-area-content</code> inside the viewport. The content can be a list or
+              table. The library adds tracks alongside the viewport.
+            </p>
+            <p>
+              The standalone script scans for <code>data-coreui-scroll-area</code> once when the document
+              is ready. For a container added later, call
+              <code>window.coreui.ScrollArea.getOrCreateInstance(root)</code> and dispose of the instance
+              before removing the container.
+            </p>
+            <h3>ES modules</h3>
+            <p>
+              Keep the example markup and remove the standalone script, stylesheet link and
+              initialization attribute. Run this module after the root is mounted. Call
+              <code>unmount()</code> before removing it.
+            </p>
+            <pre><code>{{module}}</code></pre>
+          </div>
+          <div data-for="react vue angular">
+            <p>
+              Place your list or table inside <code data-for="react vue">CScrollArea</code
+              ><code data-for="angular">c-scroll-area</code>. It renders the viewport and content wrapper
+              on the server and attaches the tracks in the browser. Skip the standalone script.
+            </p>
+            <p>
+              Class and style apply to the root. Changing orientation or auto-hide keeps the viewport
+              element. The component cleans up when it unmounts.
+            </p>
+          </div>
+        </section>
+
+        <section id="orientation">
+          <h2>Orientation</h2>
+          <p>
+            Choose <code>vertical</code> for a list, <code>horizontal</code> for a row or
+            <code>both</code> for a wide table. A single axis hides overflow on the other axis. Make sure
+            its contents fit.
+          </p>
+          <div class="example">
+            <div class="toolbar">
+              <label
+                >Orientation
+                <select id="axis">
+                  <option>both</option>
+                  <option>vertical</option>
+                  <option>horizontal</option>
+                </select></label
+              >
+              <button id="add">+ Add row</button>
+              <button id="reset">Reset</button>
+            </div>
+            <div id="orders" class="scroll-area" data-coreui-scroll-area data-coreui-auto-hide="false">
+              <div class="scroll-area-viewport" tabindex="0" role="group" aria-label="Recent orders">
+                <table class="scroll-area-content">
+                  <thead>
+                    <tr>
+                      <th>Order</th>
+                      <th>Customer</th>
+                      <th>Item</th>
+                      <th>Status</th>
+                      <th>Total</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <pre><code id="axis-code"></code></pre>
+        </section>
+        <section id="scrolling">
+          <h2>Scroll position</h2>
+          <p>
+            Scroll the orders above. The values come from the viewport’s <code>scrollLeft</code> and
+            <code>scrollTop</code> properties, in pixels.
+          </p>
+          <div class="position">
+            <code id="coords">x = 0, y = 0</code><button id="start">Scroll to start</button>
+          </div>
+          <p>
+            Read the native <code>Event</code> through <code id="event"></code>. To move the viewport
+            programmatically, use the handle from the file list example after mounting.
+          </p>
+          <pre><code id="position-code"></code></pre>
+        </section>
+        <section id="direction">
+          <h2>Right to left</h2>
+          <p>
+            Set <code>dir="rtl"</code> on the root or an ancestor. The vertical track follows the
+            viewport’s computed direction. When changing direction at runtime, call
+            <code>update()</code> after the DOM reflects the new direction. A direction change alone may
+            leave the dimensions unchanged.
+          </p>
+          <button id="try-rtl">Try RTL in the file list ↑</button>
+        </section>
+        <section id="api">
+          <h2>API</h2>
+          <p>
+            The shared implementation accepts two options. The defaults are
+            <code>orientation="both"</code> and <code>autoHide=true</code>.
+          </p>
+          <pre><code>{{api}}</code></pre>
+          <h3>Visibility</h3>
+          <p>
+            Hover, focus, scrolling or dragging reveals the tracks. When the pointer and focus leave, the
+            tracks hide after 600 ms of inactivity. Set <code id="always"></code> to keep them visible
+            whenever content overflows.
+          </p>
+          <div data-for="vanilla">
+            <h3>Instance lifecycle</h3>
+            <p>
+              JavaScript options override <code>data-coreui-orientation</code> and
+              <code>data-coreui-auto-hide</code>. The constructor throws a <code>TypeError</code> for
+              duplicate instances, invalid options or missing wrappers.
+            </p>
+            <p>
+              <code>getOrCreateInstance()</code> returns an existing instance without applying new
+              options. To reconfigure it, call <code>dispose()</code> and create it again. Disposal
+              removes generated tracks and restores native scrolling. Repeated disposal is safe.
+            </p>
+          </div>
+          <div data-for="react vue angular">
+            <h3>Component handle</h3>
+            <p>
+              The component exposes <code>viewport</code> and <code>update()</code> through
+              <span id="handle"></span>. The constructor and disposal methods above belong to the
+              JavaScript implementation. Let the component manage them.
+            </p>
+          </div>
+          <h3>Layout changes</h3>
+          <p>
+            Changes to the size of the viewport, content box and tracks trigger a new measurement. Call
+            <code>update()</code> if a descendant changes the scrollable range without resizing those
+            boxes.
+          </p>
+        </section>
+        <section id="accessibility">
+          <h2>Accessibility</h2>
+          <p>
+            The viewport enters the tab order when an enabled axis overflows. Keyboard users can scroll
+            it directly. The tracks add no tab stops.
+          </p>
+          <p>
+            Use <code id="labelledby"></code> to point to a visible heading, or
+            <code id="label"></code> to supply a name.
+            <span data-for="vanilla"
+              >Set these attributes and <code>role="group"</code> on the viewport.</span
+            ><span data-for="react vue angular"
+              >The component applies the name and <code>role="group"</code> to the viewport. A heading
+              reference takes precedence.</span
+            >
+          </p>
+          <p>
+            Forced colors and devices without a fine pointer use system scrollbars. On other devices,
+            leave room for the track, especially beside links and buttons. A 6px thumb has a 14px hit
+            area.
+          </p>
+        </section>
+        <section id="customizing">
+          <h2>Customizing</h2>
+          <h3>CSS variables</h3>
+          <p>
+            Override the four properties on the root after loading the shared stylesheet. Adjust the
+            thumb below to try a different size and color.
+          </p>
+          <div class="example">
+            <div class="toolbar">
+              <label
+                >Size <input id="size" type="range" min="4" max="14" value="8" /><output for="size"
+                  >8px</output
+                ></label
+              >
+              <label>Color <input id="color" type="color" value="#6755da" /></label>
+            </div>
+            <div
+              id="custom"
+              class="scroll-area"
+              data-coreui-scroll-area
+              data-coreui-orientation="horizontal"
+              data-coreui-auto-hide="false"
+            >
+              <div class="scroll-area-viewport" role="group" aria-label="Color palette" tabindex="0">
+                <div class="scroll-area-content"></div>
+              </div>
+            </div>
+          </div>
+          <pre><code id="css">{{appearance}}</code></pre>
+          <p>
+            Style the root with <code>[data-overflow-x]</code>, <code>[data-overflow-y]</code>,
+            <code>[data-dragging]</code> and <code>[data-scrolling]</code>. These attributes indicate
+            presence. The overflow flags tell you which axes scroll, independently of the current
+            position.
+          </p>
+        </section>
+      </main>
+    </div>
+    {{examples}}
+    <script>
+      /* scripts */
+    </script>
+  </body>
+</html>
