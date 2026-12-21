@@ -19,12 +19,6 @@ Set `dir="rtl"` on the root or a parent. The vertical overlay moves to the left.
 
 ## Change direction at runtime
 
-Call `update()` after the DOM reflects the new direction. A change to `dir` alone may leave the size unchanged and the resize observer will have nothing to report.
+Change `dir` on the viewport, the root or a parent. Scroll Area reads the computed direction on the next animation frame. A change in the window size is unnecessary. The horizontal start edge is on the right in RTL.
 
-```tsx
-useLayoutEffect(() => {
-  area.current?.update()
-}, [direction])
-```
-
-See [Scroll position](/guides/scroll-position/) for the component reference.
+Try switching **RTL** in the [playground](/getting-started/playground/).

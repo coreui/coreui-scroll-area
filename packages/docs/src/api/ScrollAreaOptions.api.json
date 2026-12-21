@@ -4,7 +4,7 @@
     {
       "name": "autoHide",
       "type": "boolean",
-      "description": "Hide the tracks after 600 ms of inactivity outside the area. Set to `false` to show them whenever content overflows.",
+      "description": "Start fading the tracks out after 600 ms of inactivity outside the area. Set to `false` to show them whenever content overflows.",
       "default": "true"
     },
     {
@@ -12,6 +12,18 @@
       "type": "'vertical' | 'horizontal' | 'both'",
       "description": "Enable the specified axes. The other axis is hidden in a single-axis layout.",
       "default": "both"
+    },
+    {
+      "name": "overflowEdgeThreshold",
+      "type": "number",
+      "description": "Show each edge attribute when the remaining distance exceeds this number of pixels. Use a finite, non-negative value.",
+      "default": "0"
+    },
+    {
+      "name": "scrollbarGutter",
+      "type": "'overlay' | 'stable'",
+      "description": "Use `stable` to reserve space for each enabled custom scrollbar, even while hidden. With `overlay`, tracks sit over the content.",
+      "default": "overlay"
     }
   ]
 }

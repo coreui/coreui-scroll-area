@@ -32,6 +32,7 @@ export class Activity {
 - `orientation` defaults to `both`. Use `vertical` or `horizontal` only if the content fits along the other axis.
 - Scrollbars appear on hover, focus, scroll or drag. Use `[autoHide]="false"` to keep them visible whenever content overflows.
 - Use `ariaLabel` or `ariaLabelledby` to name the focusable viewport. A reference to a heading takes precedence over a direct label.
-- `(viewportScroll)` receives the original native `Event`. After mounting, use `area.viewport` to read or change the scroll position. Call `area.update()` after a direction change or when overflow changes without a resize.
+- `(viewportScroll)` receives the original native `Event`. After mounting, use `area.viewport` to read or change the scroll position. Call `area.update()` for an immediate measurement after external CSS changes the range. Text edits and changes to `dir` are observed automatically.
+- Set `scrollbarGutter` to `stable` to reserve space and `overflowEdgeThreshold` to a non-negative pixel distance for edge attributes. See the [shared styles](../scroll-area/README.md#styling).
 
 Changing options keeps the same viewport. Server rendering produces native scrollable markup. The component attaches the scrollbars in the browser and disposes them on removal.

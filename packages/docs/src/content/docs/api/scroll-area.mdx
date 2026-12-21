@@ -17,7 +17,7 @@ const area = ScrollArea.getOrCreateInstance(root, { orientation: 'vertical' })
 
 <Api data={ScrollAreaOptions} />
 
-Options passed at creation take precedence over `data-coreui-orientation` and `data-coreui-auto-hide`. The latter accepts the strings `true` and `false`.
+Options passed at creation take precedence over `data-coreui-orientation`, `data-coreui-auto-hide`, `data-coreui-overflow-edge-threshold` and `data-coreui-scrollbar-gutter`. Use `true` or `false` for auto-hide and a non-negative number of pixels for the threshold.
 
 ## Instance
 
@@ -31,4 +31,4 @@ Listen for the native `scroll` event on `area.viewport`. Remove your own listene
 
 ## Layout changes
 
-A resize observer watches the viewport, content and tracks. Use [Right to left](/guides/rtl/) for a direction change without a resize.
+Changes to the size, text, child elements and inherited `dir` are measured automatically. Use `update()` when an external stylesheet changes the scroll range without a resize or DOM mutation. See [Right to left](/guides/rtl/) and [Customizing](/guides/customizing/).

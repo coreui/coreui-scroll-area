@@ -13,6 +13,10 @@ export class Scrollbar {
   readonly #thumb: HTMLDivElement
   readonly #viewport: HTMLElement
   readonly #horizontal: boolean
+  readonly #root: HTMLElement
+  readonly #threshold: number
+  readonly #startEdge: string
+  readonly #endEdge: string
   readonly #capture: (bar: Scrollbar, active: boolean) => boolean
   readonly #pan: (dx: number, dy: number, unit?: number) => boolean
   #gesture: Gesture | undefined
@@ -24,11 +28,17 @@ export class Scrollbar {
   constructor(
     viewport: HTMLElement,
     axis: 'horizontal' | 'vertical',
+    threshold: number,
     signal: AbortSignal,
     capture: (bar: Scrollbar, active: boolean) => boolean,
     pan: (dx: number, dy: number, unit?: number) => boolean,
   ) {
     this.#viewport = viewport
+    this.#root = viewport.parentElement!
+    this.#threshold = threshold
+    const prefix = axis === 'horizontal' ? 'overflow-x-' : 'overflow-y-'
+    this.#startEdge = prefix + 'start'
+    this.#endEdge = prefix + 'end'
     this.#horizontal = axis === 'horizontal'
     this.#capture = capture
     this.#pan = pan
@@ -62,11 +72,12 @@ export class Scrollbar {
     const total = this.#horizontal ? viewport.scrollWidth : viewport.scrollHeight
     const length = this.#horizontal ? this.track.clientWidth : this.track.clientHeight
     this.#rtl = rtl && this.#horizontal
-    this.#range = Math.max(0, total - size)
+    this.#range = size ? Math.max(0, total - size) : 0
     this.#length = length
     if (!length || !size || !this.#range) {
       this.#travel = 0
       this.#stop()
+      this.position()
       return
     }
     const thumb = Math.min(length, Math.max(Math.min(24, length / 2), (length * size) / total))
@@ -76,14 +87,27 @@ export class Scrollbar {
   }
 
   position(): void {
+    const position = this.#offset
+    const start = this.#rtl ? this.#range - position : position
+    this.#edge(this.#startEdge, start)
+    this.#edge(this.#endEdge, this.#range - start)
     if (!this.#travel) return
-    const offset = (this.#offset / this.#range) * this.#travel
+    const offset = (position / this.#range) * this.#travel
     this.#thumb.style.transform = (this.#horizontal ? 'translateX(' : 'translateY(') + offset + 'px)'
   }
 
   dispose(): void {
     this.#stop()
     this.track.remove()
+    for (const edge of [this.#startEdge, this.#endEdge]) {
+      this.#root.removeAttribute('data-' + edge)
+      this.#root.style.removeProperty('--cui-scroll-area-' + edge)
+    }
+  }
+
+  #edge(edge: string, distance: number): void {
+    this.#root.toggleAttribute('data-' + edge, distance > this.#threshold)
+    this.#root.style.setProperty('--cui-scroll-area-' + edge, distance + 'px')
   }
 
   get #size(): number {

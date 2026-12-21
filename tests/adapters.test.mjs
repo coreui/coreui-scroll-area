@@ -149,6 +149,36 @@ for (const name of engines) {
             )
           })
 
+          await t.test('updates gutter and edge threshold without replacing the viewport', async () => {
+            await page.evaluate(() =>
+              app.change({ scrollbarGutter: 'stable', overflowEdgeThreshold: 30 }),
+            )
+            await page.evaluate(() => {
+              viewport.scrollTop = 25
+            })
+            await page.waitForFunction(
+              () => root.style.getPropertyValue('--cui-scroll-area-overflow-y-start') === '25px',
+            )
+            assert.deepEqual(
+              await page.evaluate(() => [
+                app.handle().viewport === viewport,
+                viewport.clientWidth,
+                viewport.clientHeight,
+                root.hasAttribute('data-overflow-y-start'),
+                root.hasAttribute('data-overflow-y-end'),
+              ]),
+              [true, 226, 120, false, true],
+            )
+            await page.evaluate(() =>
+              app.change({ scrollbarGutter: 'overlay', overflowEdgeThreshold: 10 }),
+            )
+            await page.waitForSelector('.panel[data-overflow-y-start]')
+            assert.deepEqual(
+              await page.evaluate(() => [viewport.clientWidth, viewport.scrollTop]),
+              [240, 25],
+            )
+          })
+
           await t.test('reports invalid orientation and recovers on the next change', async () => {
             await page.evaluate(() => app.change({ orientation: 'diagonal' }))
             assert.equal(await tracks.count(), 2)

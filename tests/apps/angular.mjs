@@ -4,7 +4,13 @@ import { bootstrapApplication, provideClientHydration } from '@angular/platform-
 import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
 
 class App {
-  options = signal({ ariaLabel: 'Activity', autoHide: true, orientation: 'both' })
+  options = signal({
+    ariaLabel: 'Activity',
+    autoHide: true,
+    orientation: 'both',
+    overflowEdgeThreshold: 0,
+    scrollbarGutter: 'overlay',
+  })
   record(event) {
     window.events.push(event)
   }
@@ -17,6 +23,7 @@ Component({
   template: `<c-scroll-area class="panel" style="height:120px"
     [ariaLabel]="options().ariaLabel" [ariaLabelledby]="options().ariaLabelledby"
     [orientation]="options().orientation" [autoHide]="options().autoHide"
+    [overflowEdgeThreshold]="options().overflowEdgeThreshold" [scrollbarGutter]="options().scrollbarGutter"
     (viewportScroll)="record($event)"><p>First</p></c-scroll-area>`,
 })(App)
 

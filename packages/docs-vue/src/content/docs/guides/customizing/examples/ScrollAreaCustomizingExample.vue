@@ -9,6 +9,8 @@ import '@coreui/scroll-area/styles.css'
     style="height: 9rem"
     :auto-hide="false"
     orientation="vertical"
+    :overflow-edge-threshold="8"
+    scrollbar-gutter="stable"
     ><ol class="mb-0 py-2" style="line-height: 2rem">
       <li>Draft created</li>
       <li>Images uploaded</li>

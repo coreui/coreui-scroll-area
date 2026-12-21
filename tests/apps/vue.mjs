@@ -14,6 +14,8 @@ export function view() {
           'aria-labelledby': props.ariaLabelledby,
           autoHide: props.autoHide,
           orientation: props.orientation,
+          overflowEdgeThreshold: props.overflowEdgeThreshold,
+          scrollbarGutter: props.scrollbarGutter,
           class: 'panel',
           style: { height: '120px' },
           ref: area,

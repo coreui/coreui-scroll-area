@@ -4,7 +4,16 @@ import '@coreui/scroll-area/styles.css'
 const root = document.querySelector('#queue')
 const list = root.querySelector('ol')
 const hide = document.querySelector('#hide')
-let area = new ScrollArea(root, { autoHide: false, orientation: 'vertical' })
+const stable = document.querySelector('#stable')
+const rtl = document.querySelector('#rtl')
+function createArea() {
+  return new ScrollArea(root, {
+    autoHide: hide.checked,
+    orientation: 'vertical',
+    scrollbarGutter: stable.checked ? 'stable' : 'overlay',
+  })
+}
+let area = createArea()
 
 function add() {
   const item = document.createElement('li')
@@ -18,9 +27,14 @@ function reset() {
   area.viewport.scrollTo({ top: 0 })
 }
 
-hide.addEventListener('change', () => {
-  area.dispose()
-  area = new ScrollArea(root, { autoHide: hide.checked, orientation: 'vertical' })
+for (const control of [hide, stable]) {
+  control.addEventListener('change', () => {
+    area.dispose()
+    area = createArea()
+  })
+}
+rtl.addEventListener('change', () => {
+  root.dir = rtl.checked ? 'rtl' : 'ltr'
 })
 document.querySelector('#add').addEventListener('click', add)
 document.querySelector('#reset').addEventListener('click', reset)

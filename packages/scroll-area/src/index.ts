@@ -1,9 +1,11 @@
-import { isOrientation } from './options.js'
+import { isGutter, isOrientation, isThreshold } from './options.js'
 import { Scrollbar } from './scrollbar.js'
 
 export interface ScrollAreaOptions {
   autoHide?: boolean
   orientation?: 'vertical' | 'horizontal' | 'both'
+  overflowEdgeThreshold?: number
+  scrollbarGutter?: 'overlay' | 'stable'
 }
 
 const instances = new WeakMap<HTMLElement, ScrollArea>()
@@ -14,6 +16,7 @@ export class ScrollArea {
   readonly #root: HTMLElement
   readonly #bars: Scrollbar[]
   readonly #observer: ResizeObserver
+  readonly #mutations: MutationObserver
   readonly #events = new AbortController()
   readonly #autoHide: boolean
   readonly #orientation: NonNullable<ScrollAreaOptions['orientation']>
@@ -42,7 +45,8 @@ export class ScrollArea {
       throw new TypeError('Expected .scroll-area > .scroll-area-viewport > .scroll-area-content')
     }
 
-    const { coreuiAutoHide, coreuiOrientation } = root.dataset
+    const { coreuiAutoHide, coreuiOrientation, coreuiOverflowEdgeThreshold, coreuiScrollbarGutter } =
+      root.dataset
     let autoHide = options.autoHide
     if (autoHide === undefined) {
       if (coreuiAutoHide !== undefined && coreuiAutoHide !== 'true' && coreuiAutoHide !== 'false') {
@@ -50,8 +54,16 @@ export class ScrollArea {
       }
       autoHide = coreuiAutoHide !== 'false'
     }
-    const orientation =
-      options.orientation === undefined ? (coreuiOrientation ?? 'both') : options.orientation
+    const {
+      orientation = coreuiOrientation ?? 'both',
+      overflowEdgeThreshold: threshold = coreuiOverflowEdgeThreshold === undefined
+        ? 0
+        : Number(coreuiOverflowEdgeThreshold.trim() || NaN),
+      scrollbarGutter: gutter = coreuiScrollbarGutter ?? 'overlay',
+    } = options
+    if (!isThreshold(threshold))
+      throw new TypeError('overflowEdgeThreshold must be a non-negative finite number')
+    if (!isGutter(gutter)) throw new TypeError('scrollbarGutter must be overlay or stable')
     if (typeof autoHide !== 'boolean') throw new TypeError('autoHide must be a boolean')
     if (!isOrientation(orientation)) {
       throw new TypeError('orientation must be vertical, horizontal or both')
@@ -65,21 +77,35 @@ export class ScrollArea {
     const directions = ['vertical', 'horizontal'] as const
     this.#bars = directions
       .filter((axis) => orientation === 'both' || orientation === axis)
-      .map((axis) => new Scrollbar(viewport, axis, signal, this.#capture, this.#pan))
+      .map((axis) => new Scrollbar(viewport, axis, threshold, signal, this.#capture, this.#pan))
 
     root.dataset.scrollArea = orientation
+    root.dataset.scrollbarGutter = gutter
     root.append(...this.#bars.map((bar) => bar.track))
     instances.set(root, this)
-    this.#observer = new ResizeObserver(() => {
-      if (this.#frame) return
-      this.#frame = requestAnimationFrame(() => {
-        this.#frame = 0
-        this.update()
-      })
-    })
+    this.#observer = new ResizeObserver(this.#schedule)
     for (const element of [viewport, content, ...this.#bars.map((bar) => bar.track)]) {
       this.#observer.observe(element)
     }
+
+    this.#mutations = new MutationObserver((records) => {
+      if (
+        records.some(({ target }) => content.contains(target)) ||
+        (getComputedStyle(viewport).direction === 'rtl') !== root.hasAttribute('data-scroll-rtl')
+      ) {
+        this.#schedule()
+      }
+    })
+    this.#mutations.observe(content, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributeFilter: ['class', 'style', 'hidden', 'open', 'dir', 'height', 'width'],
+    })
+    for (let node: Element | null = viewport; node; node = node.parentElement) {
+      this.#mutations.observe(node, { attributeFilter: ['dir', 'class', 'style'] })
+    }
+    content.addEventListener('load', this.#schedule, { capture: true, signal })
 
     viewport.addEventListener(
       'scroll',
@@ -123,6 +149,7 @@ export class ScrollArea {
     if (this.#events.signal.aborted) return
     this.#events.abort()
     this.#observer.disconnect()
+    this.#mutations.disconnect()
     cancelAnimationFrame(this.#frame)
     window.clearTimeout(this.#scrollTimer)
     window.clearTimeout(this.#hideTimer)
@@ -130,6 +157,7 @@ export class ScrollArea {
     instances.delete(this.#root)
     for (const attr of [
       'scroll-area',
+      'scrollbar-gutter',
       'scroll-rtl',
       'overflow-x',
       'overflow-y',
@@ -140,6 +168,14 @@ export class ScrollArea {
       this.#root.removeAttribute('data-' + attr)
     }
     this.viewport.tabIndex = 0
+  }
+
+  #schedule = (): void => {
+    if (this.#frame || this.#events.signal.aborted) return
+    this.#frame = requestAnimationFrame(() => {
+      this.#frame = 0
+      this.update()
+    })
   }
 
   #capture = (bar: Scrollbar, active: boolean): boolean => {

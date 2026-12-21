@@ -9,6 +9,8 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
     style="height: 9rem"
     [autoHide]="false"
     orientation="vertical"
+    [overflowEdgeThreshold]="8"
+    scrollbarGutter="stable"
     ><ol class="mb-0 py-2" style="line-height: 2rem">
       <li>Draft created</li>
       <li>Images uploaded</li>

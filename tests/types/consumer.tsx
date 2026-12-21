@@ -17,7 +17,14 @@ function reset(area: ScrollAreaHandle) {
 
 const react = createRef<ScrollAreaHandle>()
 createRoot(document.body).render(
-  <CScrollArea ref={react} onScroll={scroll} ariaLabel="Updates" orientation="vertical">
+  <CScrollArea
+    ref={react}
+    onScroll={scroll}
+    ariaLabel="Updates"
+    orientation="vertical"
+    scrollbarGutter="stable"
+    overflowEdgeThreshold={12}
+  >
     First
   </CScrollArea>,
 )
@@ -26,7 +33,14 @@ if (react.current) reset(react.current)
 const vue = ref<InstanceType<typeof VueScrollArea>>()
 h(
   VueScrollArea,
-  { ref: vue, onScroll: scroll, ariaLabel: 'Updates', orientation: 'vertical' },
+  {
+    ref: vue,
+    onScroll: scroll,
+    ariaLabel: 'Updates',
+    orientation: 'vertical',
+    scrollbarGutter: 'stable',
+    overflowEdgeThreshold: 12,
+  },
   () => 'First',
 )
 if (vue.value) reset(vue.value)
@@ -35,7 +49,14 @@ if (vue.value) reset(vue.value)
   selector: 'test-consumer',
   imports: [ScrollAreaComponent],
   template: `
-    <c-scroll-area #area (viewportScroll)="scroll($event)" ariaLabel="Updates" orientation="vertical">
+    <c-scroll-area
+      #area
+      (viewportScroll)="scroll($event)"
+      ariaLabel="Updates"
+      orientation="vertical"
+      scrollbarGutter="stable"
+      [overflowEdgeThreshold]="12"
+    >
       First
     </c-scroll-area>
     <button (click)="reset(area)">Reset</button>

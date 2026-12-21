@@ -15,8 +15,8 @@ import CScrollArea from '@api/CScrollArea.api.json'
 Pass a `ref` created with `useRef<ScrollAreaHandle>(null)` to `CScrollArea`.
 Once mounted, `area.current.viewport` is the scrolling element. Use its native `scrollTo()` and `scrollBy()` methods. See [Scroll position](/guides/scroll-position/).
 
-Call `area.current.update()` after the DOM reflects a direction change or a change in overflow that leaves the measured boxes the same size.
+Call `area.current.update()` for an immediate measurement after a layout change.
 
 ## Layout changes
 
-A resize observer watches the viewport, content and tracks. Use [Right to left](/guides/rtl/) for a direction change without a resize.
+Changes to the size, text, child elements and inherited `dir` are measured automatically. Use `update()` when an external stylesheet changes the scroll range without a resize or DOM mutation. See [Right to left](/guides/rtl/) and [Customizing](/guides/customizing/).

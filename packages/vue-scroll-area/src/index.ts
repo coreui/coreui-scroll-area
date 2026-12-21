@@ -13,6 +13,11 @@ export const CScrollArea = defineComponent({
       type: String as PropType<NonNullable<ScrollAreaOptions['orientation']>>,
       default: 'both',
     },
+    overflowEdgeThreshold: { type: Number, default: 0 },
+    scrollbarGutter: {
+      type: String as PropType<NonNullable<ScrollAreaOptions['scrollbarGutter']>>,
+      default: 'overlay',
+    },
   },
   emits: { scroll: (_event: Event) => true },
   expose: ['viewport', 'update'],
@@ -23,9 +28,20 @@ export const CScrollArea = defineComponent({
 
     onMounted(() => {
       watch(
-        () => [props.autoHide, props.orientation] as const,
-        ([autoHide, orientation], _previous, onCleanup) => {
-          const instance = mountScrollArea(root.value!, { autoHide, orientation })
+        () =>
+          [
+            props.autoHide,
+            props.orientation,
+            props.overflowEdgeThreshold,
+            props.scrollbarGutter,
+          ] as const,
+        ([autoHide, orientation, overflowEdgeThreshold, scrollbarGutter], _previous, onCleanup) => {
+          const instance = mountScrollArea(root.value!, {
+            autoHide,
+            orientation,
+            overflowEdgeThreshold,
+            scrollbarGutter,
+          })
           area = instance
           onCleanup(() => instance.dispose())
         },

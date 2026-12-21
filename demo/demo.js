@@ -49,5 +49,4 @@ document.querySelector('#hide').addEventListener('change', (event) => {
 })
 document.querySelector('#rtl').addEventListener('change', (event) => {
   document.querySelector('.examples').dir = event.target.checked ? 'rtl' : 'ltr'
-  for (const root of areas) window.coreui.ScrollArea.getOrCreateInstance(root).update()
 })

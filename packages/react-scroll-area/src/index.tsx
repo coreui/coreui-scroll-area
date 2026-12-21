@@ -35,6 +35,8 @@ export const CScrollArea = forwardRef<ScrollAreaHandle, CScrollAreaProps>(
       className,
       onScroll,
       orientation = 'both',
+      overflowEdgeThreshold = 0,
+      scrollbarGutter = 'overlay',
       ...attrs
     },
     ref,
@@ -43,13 +45,18 @@ export const CScrollArea = forwardRef<ScrollAreaHandle, CScrollAreaProps>(
     const area = useRef<ScrollArea | null>(null)
 
     useClientLayoutEffect(() => {
-      const instance = mountScrollArea(root.current!, { autoHide, orientation })
+      const instance = mountScrollArea(root.current!, {
+        autoHide,
+        orientation,
+        overflowEdgeThreshold,
+        scrollbarGutter,
+      })
       area.current = instance
       return () => {
         instance.dispose()
         area.current = null
       }
-    }, [autoHide, orientation])
+    }, [autoHide, orientation, overflowEdgeThreshold, scrollbarGutter])
 
     useImperativeHandle(
       ref,

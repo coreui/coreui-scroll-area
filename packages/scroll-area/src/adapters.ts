@@ -1,5 +1,5 @@
 import { ScrollArea, type ScrollAreaOptions } from './index.js'
-import { isOrientation } from './options.js'
+import { isGutter, isOrientation, isThreshold } from './options.js'
 
 export type ScrollAreaHandle = Pick<ScrollArea, 'viewport' | 'update'>
 
@@ -17,17 +17,24 @@ export function viewportAttributes(label?: string, labelledby?: string) {
 
 export function mountScrollArea(
   root: HTMLElement,
-  { autoHide, orientation }: Required<ScrollAreaOptions>,
+  { autoHide, orientation, overflowEdgeThreshold, scrollbarGutter }: Required<ScrollAreaOptions>,
 ) {
-  if (typeof autoHide !== 'boolean' || !isOrientation(orientation)) {
+  if (
+    typeof autoHide !== 'boolean' ||
+    !isOrientation(orientation) ||
+    !isThreshold(overflowEdgeThreshold) ||
+    !isGutter(scrollbarGutter)
+  ) {
     const development = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV
     if (development || (typeof process !== 'undefined' && process.env.NODE_ENV === 'development')) {
       console.error(
-        'ScrollArea expects boolean autoHide and vertical, horizontal or both for orientation.',
+        'ScrollArea expects boolean autoHide, vertical, horizontal or both for orientation, a non-negative finite overflowEdgeThreshold and overlay or stable for scrollbarGutter.',
       )
     }
     if (typeof autoHide !== 'boolean') autoHide = true
     if (!isOrientation(orientation)) orientation = 'both'
+    if (!isThreshold(overflowEdgeThreshold)) overflowEdgeThreshold = 0
+    if (!isGutter(scrollbarGutter)) scrollbarGutter = 'overlay'
   }
-  return new ScrollArea(root, { autoHide, orientation })
+  return new ScrollArea(root, { autoHide, orientation, overflowEdgeThreshold, scrollbarGutter })
 }

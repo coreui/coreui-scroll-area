@@ -50,15 +50,17 @@ The script initializes elements marked with `data-coreui-scroll-area` once the d
 | --- | --- | --- | --- |
 | `autoHide` | `data-coreui-auto-hide` | `true` | `true` or `false` |
 | `orientation` | `data-coreui-orientation` | `'both'` | `'vertical'`, `'horizontal'`, `'both'` |
+| `overflowEdgeThreshold` | `data-coreui-overflow-edge-threshold` | `0` | Finite non-negative number of pixels |
+| `scrollbarGutter` | `data-coreui-scrollbar-gutter` | `'overlay'` | `'overlay'` or `'stable'` |
 
-JavaScript options take precedence over attributes. With auto-hide enabled, tracks appear on hover, focus, scroll and drag, and hide after 600 ms of inactivity outside the area. With it disabled, each track stays visible as long as that axis overflows. A single-axis layout hides overflow on the other axis, so ensure all content fits in that dimension.
+JavaScript options take precedence over attributes. With auto-hide enabled, tracks appear on hover, focus, scroll and drag, and begin fading out after 600 ms of inactivity outside the area. With it disabled, each track stays visible as long as that axis overflows. A single-axis layout hides overflow on the other axis, so ensure all content fits in that dimension.
 
 ## API
 
 - `new ScrollArea(root, options?)` creates an instance. A duplicate instance, an invalid orientation or auto-hide value, or a missing wrapper throws a `TypeError`.
 - `ScrollArea.getOrCreateInstance(root, options?)` returns the existing instance or creates one. Options apply only on creation.
 - `area.viewport` is the scrolling element. Use its native `scroll` event, `scrollTop`, `scrollLeft`, `scrollBy()` and `scrollTo()`.
-- `area.update()` measures synchronously. Size changes are observed automatically. Call it when changing direction or when a descendant changes the scrollable range without resizing the content box.
+- `area.update()` measures synchronously. The area watches size changes, edits to text and children, and direction changes through `dir` on the viewport or its ancestors. Call it after external CSS changes the scroll range without a resize or DOM mutation.
 - `area.dispose()` stops observation and interaction, removes generated tracks and restores native scrolling. It is safe to call twice. Dispose and recreate to change options.
 
 ## Styling
@@ -72,7 +74,11 @@ JavaScript options take precedence over attributes. With auto-hide enabled, trac
 }
 ```
 
-The visible thumb defaults to 6px. Leave room at the edge for a track hit area of at least 14px, especially near links and buttons. A hidden track does not handle pointer input.
+The visible thumb defaults to 6px. Set `scrollbarGutter: 'stable'` to keep the track hit area (at least 14px) clear of links and buttons on each enabled axis. The space stays reserved while tracks fade or content fits. Native scrollbars keep their system layout. A hidden track does not handle pointer input.
+
+The tracks fade in and out over `--cui-scroll-area-fade-duration` (150ms). Reduced motion disables both transitions. A fading track releases pointer input immediately when hiding.
+
+Each suffix `x-start`, `x-end`, `y-start` and `y-end` identifies an edge. For example, `--cui-scroll-area-overflow-y-end` gives the remaining distance to the bottom in pixels and `data-overflow-y-end` is present when that distance exceeds `overflowEdgeThreshold`. X starts on the right in RTL.
 
 The root exposes `data-overflow-x`, `data-overflow-y`, `data-dragging` and `data-scrolling` as presence attributes. Each `.scroll-area-scrollbar` has a `data-orientation` and contains one `.scroll-area-thumb`. The viewport's computed direction controls RTL placement.
 

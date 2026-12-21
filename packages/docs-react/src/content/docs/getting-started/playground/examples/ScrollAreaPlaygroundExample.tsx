@@ -4,6 +4,8 @@ import { useState } from 'react'
 
 export function ScrollAreaPlaygroundExample() {
   const [hide, setHide] = useState(false)
+  const [rtl, setRtl] = useState(false)
+  const [stable, setStable] = useState(false)
   const [count, setCount] = useState(8)
   return (
     <>
@@ -16,6 +18,24 @@ export function ScrollAreaPlaygroundExample() {
             onChange={(event) => setHide(event.target.checked)}
           />{' '}
           Auto-hide
+        </label>
+        <label>
+          <input
+            className="form-check-input"
+            type="checkbox"
+            checked={stable}
+            onChange={(event) => setStable(event.target.checked)}
+          />{' '}
+          Reserve space
+        </label>
+        <label>
+          <input
+            className="form-check-input"
+            type="checkbox"
+            checked={rtl}
+            onChange={(event) => setRtl(event.target.checked)}
+          />{' '}
+          RTL
         </label>
         <button
           className="btn btn-outline-primary btn-sm"
@@ -31,7 +51,9 @@ export function ScrollAreaPlaygroundExample() {
       <CScrollArea
         ariaLabel="Queue"
         autoHide={hide}
+        dir={rtl ? 'rtl' : 'ltr'}
         orientation="vertical"
+        scrollbarGutter={stable ? 'stable' : 'overlay'}
         className="border rounded"
         style={{ height: '10rem' }}
       >

@@ -8,6 +8,8 @@ export function ScrollAreaCustomizingExample() {
       className="border rounded themed-area"
       autoHide={false}
       orientation="vertical"
+      overflowEdgeThreshold={8}
+      scrollbarGutter="stable"
       style={{ height: '9rem' }}
     >
       <ol className="mb-0 py-2" style={{ lineHeight: '2rem' }}>

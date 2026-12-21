@@ -19,7 +19,7 @@
     {
       "name": "update",
       "type": "() => void",
-      "description": "Measure the viewport and tracks again after a direction change or a change in overflow without a resize."
+      "description": "Measure immediately, for example after a stylesheet changes the scroll range without a resize or DOM mutation."
     },
     {
       "name": "dispose",

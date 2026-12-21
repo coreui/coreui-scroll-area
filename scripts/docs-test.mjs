@@ -50,12 +50,25 @@ async function check(page, url, route) {
     assert.equal(size, route === 'guides/customizing' ? '9px' : '6px', url)
     if (route === 'guides/rtl') await demo.locator('[data-scroll-rtl]').waitFor()
     if (route === 'getting-started/playground') {
+      await demo.getByLabel('Reserve space').check()
+      await demo.locator('[data-scrollbar-gutter="stable"]').waitFor()
+      await demo.getByLabel('RTL').check()
+      await demo.locator('[data-scroll-rtl]').waitFor()
+      await demo.getByLabel('RTL').uncheck()
+      await demo.locator('.scroll-area:not([data-scroll-rtl])').waitFor()
       const ninth = area.locator('li').nth(8)
       await demo.getByRole('button', { name: 'Add item' }).click()
       await ninth.waitFor()
       await demo.getByRole('button', { name: 'Reset' }).click()
       await ninth.waitFor({ state: 'detached' })
       assert.equal(await area.locator('li').count(), 8)
+    }
+    if (route === 'guides/customizing') {
+      const viewport = area.locator('.scroll-area-viewport')
+      await demo.locator('[data-overflow-y-end]:not([data-overflow-y-start])').waitFor()
+      await viewport.evaluate((el) => (el.scrollTop = el.scrollHeight))
+      await demo.locator('[data-overflow-y-start]:not([data-overflow-y-end])').waitFor()
+      assert.notEqual(await viewport.evaluate((el) => getComputedStyle(el).boxShadow), 'none')
     }
     if (route === 'guides/scroll-position') {
       const viewport = area.locator('.scroll-area-viewport')

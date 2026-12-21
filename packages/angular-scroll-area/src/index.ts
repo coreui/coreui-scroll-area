@@ -37,6 +37,8 @@ export class ScrollAreaComponent implements ScrollAreaHandle {
   readonly ariaLabelledby = input<string>()
   readonly autoHide = input(true, { transform: booleanAttribute })
   readonly orientation = input<NonNullable<ScrollAreaOptions['orientation']>>('both')
+  readonly overflowEdgeThreshold = input(0)
+  readonly scrollbarGutter = input<NonNullable<ScrollAreaOptions['scrollbarGutter']>>('overlay')
   readonly viewportScroll = output<Event>()
 
   private readonly root = inject<ElementRef<HTMLElement>>(ElementRef)
@@ -52,6 +54,8 @@ export class ScrollAreaComponent implements ScrollAreaHandle {
       const instance = mountScrollArea(this.root.nativeElement, {
         autoHide: this.autoHide(),
         orientation: this.orientation(),
+        overflowEdgeThreshold: this.overflowEdgeThreshold(),
+        scrollbarGutter: this.scrollbarGutter(),
       })
       this.area = instance
       onCleanup(() => instance.dispose())

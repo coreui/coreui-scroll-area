@@ -9,7 +9,7 @@ import ScrollAreaPlaygroundExampleRaw from './examples/scroll-area-playground-ex
 import '@coreui/scroll-area/styles.css'
 
 Add a few tasks to make the thumb shorter, then reset the list to eight items.
-Enable **Auto-hide** and move the pointer and keyboard focus outside the example to hide the track.
+Turn on **Reserve space** to move the track beside the content. Toggle **RTL** to move it to the other side. Enable **Auto-hide**, hover over the list and move the pointer away to see the track fade in and out. Keyboard focus inside the list keeps it visible.
 
 <Example code={ScrollAreaPlaygroundExampleRaw} lang="ts" name="ScrollAreaPlaygroundExample" componentName="Angular Scroll Area">
   <ScrollAreaPlaygroundExample client:visible />
@@ -21,6 +21,6 @@ Bind `autoHide` to component state. The viewport stays mounted when the option c
 
 ## Changing the content
 
-Adding a row increases the height of the content box. The resize observer picks up this change. If a descendant changes the scrollable range without resizing the box, call `update()` once the layout has settled.
+Scroll Area remeasures after text edits, added or removed children and changes in size. A long word in a table cell can reveal a horizontal track even if the surrounding box stays the same size.
 
 See [Orientation](/guides/orientation/) for horizontal and two-axis examples.
