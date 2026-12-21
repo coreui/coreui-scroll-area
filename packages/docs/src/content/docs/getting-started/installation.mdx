@@ -1,0 +1,61 @@
+---
+title: "Scroll Area Installation"
+name: "Installation"
+description: "Set up CoreUI Scroll Area and its shared stylesheet in JavaScript."
+---
+
+## Local packages
+
+The packages are available from the repository. From its root, build the workspaces and create the archives.
+
+```sh
+npm ci
+npm run build
+npm pack -w packages/scroll-area
+```
+
+In an application next to the `coreui-scroll-area` directory, install the archive.
+
+```sh
+npm install ../coreui-scroll-area/coreui-scroll-area-0.0.0.tgz
+```
+
+Load the shared stylesheet once in your application entry point.
+
+```js
+import '@coreui/scroll-area/styles.css'
+```
+
+## ES modules
+
+```ts
+import { ScrollArea } from '@coreui/scroll-area'
+```
+
+Importing the module does not scan the document. Create an instance after the markup is mounted and call `dispose()` before removing it.
+
+## Standalone HTML
+
+For a page without a bundler, copy `styles.css` and `coreui-scroll-area.min.js` from `node_modules/@coreui/scroll-area/dist/` into your assets directory.
+
+```html
+<link rel="stylesheet" href="/assets/styles.css">
+<script defer src="/assets/coreui-scroll-area.min.js"></script>
+
+<div class="scroll-area" data-coreui-scroll-area data-coreui-orientation="vertical"
+     style="height: 8rem">
+  <div class="scroll-area-viewport" tabindex="0" role="group" aria-label="Activity">
+    <div class="scroll-area-content" style="line-height: 3rem">
+      <p>Draft saved</p>
+      <p>Review requested</p>
+      <p>Review completed</p>
+    </div>
+  </div>
+</div>
+```
+
+The script initializes roots marked with `data-coreui-scroll-area` once the document is ready.
+For a root added later, call `window.coreui.ScrollArea.getOrCreateInstance(root)`.
+Use only one initialization method per root.
+
+Continue with the [quickstart](/getting-started/quickstart/).

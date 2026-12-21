@@ -1,3 +1,7 @@
 dist/
 package-lock.json
 *.md
+*.mdx
+**/src/api/*.api.json
+**/.astro/
+**/.angular/

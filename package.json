@@ -3,19 +3,38 @@
   "private": true,
   "type": "module",
   "workspaces": [
+    "packages/scroll-area",
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build --workspaces",
-    "lint": "tsc --noEmit -p packages/scroll-area && prettier --check .",
-    "test": "npm run build && node --test packages/scroll-area/tests/*.test.mjs"
+    "build": "npm run build --workspaces --if-present",
+    "docs:api": "npm run api --workspaces --if-present && node scripts/docs-api.mjs",
+    "docs:build": "npm run build && npm run docs:api && npm run docs-build --workspaces --if-present",
+    "docs:dev": "npm run dev --workspace @coreui/scroll-area-docs",
+    "docs:preview": "node scripts/docs-preview.mjs",
+    "docs:test": "npm run docs:build && node scripts/docs-test.mjs",
+    "lint": "npm run build && ngc -p tests/types/tsconfig.json --noEmit && prettier --check .",
+    "test": "npm run build && node --test --test-concurrency=1 packages/scroll-area/tests/*.test.mjs tests/*.test.mjs"
   },
   "devDependencies": {
+    "@angular/common": "22.3.4",
+    "@angular/compiler": "22.3.4",
+    "@angular/compiler-cli": "22.3.4",
+    "@angular/core": "22.3.4",
+    "@angular/platform-browser": "22.3.4",
+    "@angular/platform-server": "22.3.4",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
     "playwright": "1.66.1",
     "playwright-core-mac14": "npm:playwright-core@1.59.1",
     "prettier": "3.10.3",
-    "typescript": "7.1.2"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rxjs": "7.8.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.5",
+    "vue": "3.5.48"
   },
   "prettier": {
     "printWidth": 105,

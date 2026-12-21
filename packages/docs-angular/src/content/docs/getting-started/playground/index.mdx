@@ -1,0 +1,44 @@
+---
+title: "Angular Scroll Area Playground"
+name: "Playground"
+description: "Choose when scrollbars appear and watch the thumb adapt to a changing list."
+---
+
+import { ScrollAreaPlaygroundExample } from './examples/scroll-area-playground-example'
+import ScrollAreaPlaygroundExampleRaw from './examples/scroll-area-playground-example.ts?raw'
+import '@coreui/scroll-area/styles.css'
+
+Choose **scroll** and move the pointer over the list. Scroll to reveal the track, then change **Hide delay** and try again. Choose **Short list** to compare **auto** and **always** without overflow. **Reset** restores eight items.
+
+Use **Reserve space** to move the track beside the content and **RTL** to switch sides.
+
+<Example code={ScrollAreaPlaygroundExampleRaw} lang="ts" name="ScrollAreaPlaygroundExample" componentName="Angular Scroll Area">
+  <ScrollAreaPlaygroundExample client:visible />
+</Example>
+
+## Visibility
+
+| Mode | When the scrollbar appears |
+| --- | --- |
+| `hover` (default) | On hover, keyboard focus, scrolling or dragging. |
+| `scroll` | On scrolling or dragging. Hover and focus alone leave it hidden. |
+| `auto` | Whenever content overflows on that axis. |
+| `always` | On each enabled axis. A full, inactive thumb indicates that the content fits. |
+
+For `hover` and `scroll`, `autoHideDelay` sets the wait before fading starts. The default is 600 ms. Zero removes the wait. The [fade duration](/guides/customizing/) is independent. System scrollbars follow device settings.
+
+## Changing options
+
+Bind `visibility` and `autoHideDelay` to component state. The viewport stays mounted when options change.
+
+## Thumb size and interaction
+
+Choose **auto** visibility and **48 px** for **Thumb length**. Add items to compare the fixed length with **Automatic**. The example sets both limits to the selected length. The default `minThumbSize` is 24 px and the minimum is capped at half the track. A `maxThumbSize` of 0 removes the upper limit. A positive maximum must be at least the minimum.
+
+Turn off **Click track** to disable paging outside the thumb. Turn off **Drag thumb** to disable dragging independently. The `trackClick` and `thumbDrag` options leave wheel and keyboard scrolling available.
+
+## Changing the content
+
+Scroll Area remeasures after text edits, added or removed children and changes in size. A long word in a table cell can reveal a horizontal track even if the surrounding box stays the same size.
+
+See [Orientation](/guides/orientation/) for horizontal and two-axis examples.

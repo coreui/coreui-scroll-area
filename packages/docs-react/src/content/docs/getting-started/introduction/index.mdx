@@ -1,0 +1,34 @@
+---
+title: "React Scroll Area Introduction"
+name: "Introduction"
+description: "Add a custom scrollbar to a list, a sidebar or a table while keeping native scrolling."
+---
+
+import { ScrollAreaIntroductionExample } from './examples/ScrollAreaIntroductionExample'
+import ScrollAreaIntroductionExampleRaw from './examples/ScrollAreaIntroductionExample.tsx?raw'
+import '@coreui/scroll-area/styles.css'
+
+CoreUI Scroll Area lets you style the scrollbars of a native scrolling container.
+Use it for a long list, a navigation panel or a wide table. The browser handles
+wheel scrolling, touch gestures and keyboard navigation.
+
+Drag the thumb, click the track or focus the list and press Page Down.
+
+<Example code={ScrollAreaIntroductionExampleRaw} name="ScrollAreaIntroductionExample" componentName="React Scroll Area">
+  <ScrollAreaIntroductionExample client:only="react" />
+</Example>
+
+## How it works
+
+The viewport holds the scroll position. `CScrollArea` creates the viewport and wraps your content.
+The tracks sit beside the viewport and overlay its edges. Changing the size of
+the viewport or content updates the thumb automatically.
+
+- Choose [one or both axes](/guides/orientation/) to match the layout.
+- [Read the scroll position](/guides/scroll-position/) or scroll to the top from a button.
+- [Customize the thumb and track](/guides/customizing/) with CSS variables.
+
+## Get started
+
+[Install the package](/getting-started/installation/) and follow the [quickstart](/getting-started/quickstart/).
+The examples use CoreUI utilities for spacing and borders. Only the Scroll Area stylesheet is required for scrolling.

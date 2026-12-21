@@ -26,6 +26,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./adapters": {
+      "types": "./dist/adapters.d.ts",
+      "default": "./dist/adapters.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./browser": "./dist/coreui-scroll-area.min.js"
   },

@@ -48,18 +48,41 @@ The script initializes elements marked with `data-coreui-scroll-area` once the d
 
 | Option | HTML attribute | Default | Values |
 | --- | --- | --- | --- |
+| `visibility` | `data-coreui-visibility` | `hover` | `hover`, `scroll`, `auto` or `always` |
+| `autoHideDelay` | `data-coreui-auto-hide-delay` | `600` | 0 to 2147483647 ms |
 | `autoHide` | `data-coreui-auto-hide` | `true` | `true` or `false` |
+| `minThumbSize` | `data-coreui-min-thumb-size` | `24` | Non-negative pixels, capped at half the track |
+| `maxThumbSize` | `data-coreui-max-thumb-size` | `0` | Zero for no limit, otherwise at least the minimum |
+| `thumbDrag` | `data-coreui-thumb-drag` | `true` | Allow dragging the thumb |
+| `trackClick` | `data-coreui-track-click` | `true` | Allow paging on a track click |
 | `orientation` | `data-coreui-orientation` | `'both'` | `'vertical'`, `'horizontal'`, `'both'` |
+| `overflowEdgeThreshold` | `data-coreui-overflow-edge-threshold` | `0` | Finite non-negative number of pixels |
+| `scrollbarGutter` | `data-coreui-scrollbar-gutter` | `'overlay'` | `'overlay'` or `'stable'` |
 
-JavaScript options take precedence over attributes. With auto-hide enabled, tracks appear on hover, focus, scroll and drag, and hide after 600 ms of inactivity outside the area. With it disabled, each track stays visible as long as that axis overflows. A single-axis layout hides overflow on the other axis, so ensure all content fits in that dimension.
+JavaScript options take precedence over attributes. The default `hover` mode shows tracks on hover, focus, scroll and drag. Use `scroll` for scrolling and dragging alone. Both wait for `autoHideDelay` before fading out. Use `auto` to show tracks on overflowing axes and `always` to keep an inactive thumb on axes without overflow. If you omit `visibility`, `autoHide` maps true to `hover` and false to `auto`. A single-axis layout hides overflow on the other axis, so ensure all content fits in that dimension.
 
 ## API
 
 - `new ScrollArea(root, options?)` creates an instance. A duplicate instance, an invalid orientation or auto-hide value, or a missing wrapper throws a `TypeError`.
 - `ScrollArea.getOrCreateInstance(root, options?)` returns the existing instance or creates one. Options apply only on creation.
 - `area.viewport` is the scrolling element. Use its native `scroll` event, `scrollTop`, `scrollLeft`, `scrollBy()` and `scrollTo()`.
-- `area.update()` measures synchronously. Size changes are observed automatically. Call it when changing direction or when a descendant changes the scrollable range without resizing the content box.
-- `area.dispose()` stops observation and interaction, removes generated tracks and restores native scrolling. It is safe to call twice. Dispose and recreate to change options.
+- `area.update()` measures synchronously. The area watches size changes, edits to text and children, and direction changes through `dir` on the viewport or its ancestors. Call it after external CSS changes the scroll range without a resize or DOM mutation.
+- `area.dispose()` stops observation and interaction, removes generated tracks and restores native scrolling. It is safe to call twice.
+- `area.getScrollProgress()` returns logical fractions `{ x, y }` from 0 to 1. An inactive axis returns 0.
+- `area.scrollToEdge('end', 'smooth')` moves one axis. Use `top`, `bottom`, `start` or `end` and an optional native scroll behavior. In RTL, start is on the right.
+
+### Live changes
+
+Use `setOrientation()`, `setScrollbarGutter()`, `setOverflowEdgeThreshold()`, `setVisibility()` and `setAutoHideDelay()` on the existing instance. The legacy shortcuts `enableAutoHide()` and `disableAutoHide()` select hover and auto. Use `setMinThumbSize()` or `setMaxThumbSize()` for a single limit and `setThumbSizeLimits(min, max)` to change both at once.
+
+```js
+area.setThumbSizeLimits(20, 72)
+area.disableTrackClick()
+area.enableThumbDrag()
+area.setVisibility('scroll')
+```
+
+Reverse the interaction settings with `enableTrackClick()` and `disableThumbDrag()`. Invalid values throw a TypeError before the setting changes.
 
 ## Styling
 
@@ -72,7 +95,13 @@ JavaScript options take precedence over attributes. With auto-hide enabled, trac
 }
 ```
 
-The visible thumb defaults to 6px. Leave room at the edge for a track hit area of at least 14px, especially near links and buttons. A hidden track does not handle pointer input.
+The visible thumb defaults to 6px. Set `scrollbarGutter: 'stable'` to keep the track hit area (at least 14px) clear of links and buttons on each enabled axis. The space stays reserved while tracks fade or content fits. Native scrollbars keep their system layout. A hidden track does not handle pointer input.
+
+The tracks fade in and out over `--cui-scroll-area-fade-duration` (150ms). Reduced motion disables both transitions. A fading track releases pointer input immediately when hiding.
+
+Each suffix `x-start`, `x-end`, `y-start` and `y-end` identifies an edge. For example, `--cui-scroll-area-overflow-y-end` gives the remaining distance to the bottom in pixels and `data-overflow-y-end` is present when that distance exceeds `overflowEdgeThreshold`. X starts on the right in RTL.
+
+Read the four distance variables on the root. They do not inherit into the scrolling content.
 
 The root exposes `data-overflow-x`, `data-overflow-y`, `data-dragging` and `data-scrolling` as presence attributes. Each `.scroll-area-scrollbar` has a `data-orientation` and contains one `.scroll-area-thumb`. The viewport's computed direction controls RTL placement.
 
@@ -97,3 +126,7 @@ Place the root between the sidebar header and footer. Use the existing list as t
 ```
 
 Add `sidebar-scroll` to the root and set `data-coreui-orientation="vertical"`.
+
+## Edge events
+
+Listen on the root for `edgeReached.coreui.scroll-area` and `edgeLeft.coreui.scroll-area`. Read `event.detail.edge` for `top`, `bottom`, `start` or `end`. The events fire once per crossing of `overflowEdgeThreshold`, including layout changes. The first measurement and axes without overflow are silent. Events do not bubble.

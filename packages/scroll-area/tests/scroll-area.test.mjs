@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile } from 'node:fs/promises'
-import { release } from 'node:os'
-import * as playwright from 'playwright'
 import { ScrollArea } from '@coreui/scroll-area'
+import { engines, launch } from '../../../tests/engines.mjs'
 
 const demo = new URL('../../../demo/index.html', import.meta.url)
 const timeout = setTimeout(() => process.exit(2), 120000)
@@ -28,14 +27,9 @@ async function drag(page, selector, dx, dy) {
   await page.mouse.up()
 }
 
-const engines = process.env.BROWSERS?.split(',') ?? ['chromium', 'firefox', 'webkit']
 for (const name of engines) {
   test(name, { timeout: 40000 }, async (t) => {
-    const driver =
-      name === 'webkit' && process.platform === 'darwin' && release().startsWith('23.')
-        ? await import('playwright-core-mac14')
-        : playwright
-    const browser = await driver[name].launch({ timeout: 10000 })
+    const browser = await launch(name)
     try {
       const page = await browser.newPage({ viewport: { width: 1200, height: 900 } })
       page.setDefaultTimeout(3500)
@@ -58,7 +52,8 @@ for (const name of engines) {
         await page.route('https://scroll-area.test/**', async (route) => {
           const path = new URL(route.request().url()).pathname
           if (path === '/') return route.fulfill({ contentType: 'text/html', body: html })
-          if (!['/styles.css', '/index.js', '/scrollbar.js'].includes(path)) return route.abort()
+          if (!['/styles.css', '/index.js', '/options.js', '/scrollbar.js'].includes(path))
+            return route.abort()
           await route.fulfill({
             contentType: path.endsWith('.css') ? 'text/css' : 'text/javascript',
             body: await readFile(new URL('../dist' + path, import.meta.url)),
@@ -116,7 +111,21 @@ for (const name of engines) {
             return [
               [menu, {}],
               [fresh, { autoHide: 1 }],
+              [fresh, { minThumbSize: -1 }],
+              [fresh, { maxThumbSize: NaN }],
+              [fresh, { minThumbSize: 50, maxThumbSize: 30 }],
+              [fresh, { thumbDrag: 1 }],
+              [fresh, { trackClick: 'true' }],
+              [fresh, { visibility: 'visible' }],
+              [fresh, { autoHideDelay: -1 }],
+              [fresh, { autoHideDelay: Infinity }],
+              [fresh, { autoHideDelay: 2147483648 }],
+              [fresh, { autoHideDelay: '100' }],
               [fresh, { orientation: 'x' }],
+              [fresh, { overflowEdgeThreshold: -1 }],
+              [fresh, { overflowEdgeThreshold: NaN }],
+              [fresh, { overflowEdgeThreshold: '1' }],
+              [fresh, { scrollbarGutter: 'auto' }],
               [menu.firstElementChild, {}],
               [Object.assign(document.createElement('div'), { className: 'scroll-area' }), {}],
             ].map(([root, options]) => {
@@ -129,7 +138,7 @@ for (const name of engines) {
               }
             })
           })
-          assert.deepEqual(results, [true, true, true, true, true])
+          assert.deepEqual(results, Array(19).fill(true))
         },
       )
 
@@ -154,6 +163,252 @@ for (const name of engines) {
           el.style.height = '80px'
         })
         await page.waitForSelector('#feed[data-overflow-y]')
+      })
+
+      await run(
+        'remeasures text overflow without resizing and fades on both range changes',
+        async () => {
+          await page.evaluate(() => {
+            const root = document.querySelector('#grid')
+            window.coreui.ScrollArea.getOrCreateInstance(root).dispose()
+            root.style.cssText = 'width:280px;height:110px;--cui-scroll-area-fade-duration:400ms'
+            root.firstElementChild.innerHTML =
+              '<div class="scroll-area-content"><table style="width:auto;min-width:0"><tbody><tr><td style="white-space:nowrap">Order 7</td></tr></tbody></table></div>'
+            new window.coreui.ScrollArea(root, { autoHide: false })
+            window.cell = root.querySelector('td')
+            window.content = root.querySelector('.scroll-area-content')
+            window.track = root.querySelector('[data-orientation="horizontal"]')
+            window.box = [content.offsetWidth, content.offsetHeight]
+          })
+          await page.waitForSelector('#grid:not([data-overflow-x])')
+          await page.waitForTimeout(100)
+          for (const grow of [true, false]) {
+            await page.evaluate((grow) => {
+              cell.textContent = grow ? 'A'.repeat(120) : 'Order 7'
+            }, grow)
+            await page.waitForFunction((grow) => {
+              const style = getComputedStyle(track)
+              return (
+                Number(style.opacity) > 0 &&
+                Number(style.opacity) < 1 &&
+                style.visibility === 'visible' &&
+                style.pointerEvents === (grow ? 'auto' : 'none')
+              )
+            }, grow)
+            await page.waitForFunction(
+              (grow) => getComputedStyle(track).opacity === (grow ? '1' : '0'),
+              grow,
+            )
+            assert.deepEqual(
+              await page.evaluate(() => [
+                content.offsetWidth === box[0] && content.offsetHeight === box[1],
+                track.parentElement.hasAttribute('data-overflow-x'),
+                track.parentElement.hasAttribute('data-overflow-x-end'),
+                track.parentElement.firstElementChild.tabIndex,
+              ]),
+              [true, grow, grow, grow ? 0 : -1],
+            )
+          }
+        },
+      )
+
+      await run(
+        'tracks logical edge distances and thresholds through inherited direction changes',
+        async () => {
+          await page.evaluate(() => {
+            const root = document.querySelector('#grid')
+            const Class = window.coreui.ScrollArea
+            Class.getOrCreateInstance(root).dispose()
+            root.dataset.coreuiOverflowEdgeThreshold = '20'
+            root.dataset.coreuiScrollbarGutter = 'stable'
+            window.area = new Class(root)
+            window.view = area.viewport
+            window.edge = (suffix) => {
+              const name = 'overflow-' + suffix
+              return [
+                root.hasAttribute('data-' + name),
+                parseFloat(getComputedStyle(root).getPropertyValue('--cui-scroll-area-' + name)),
+              ]
+            }
+            window.geometry = () => {
+              const v = view.getBoundingClientRect()
+              const x = root.querySelector('[data-orientation="horizontal"]').getBoundingClientRect()
+              const y = root.querySelector('[data-orientation="vertical"]').getBoundingClientRect()
+              const equal = (a, b) => Math.abs(a - b) < 0.01
+              return [
+                equal(v.width, x.width),
+                equal(v.height, y.height),
+                equal(x.top, v.bottom),
+                equal(y.left, v.right),
+                equal(y.right, v.left),
+              ]
+            }
+          })
+          assert.deepEqual(await page.evaluate(() => geometry()), [true, true, true, true, false])
+          await page.evaluate(() => view.scrollTo(20, 21))
+          await page.waitForFunction(() => edge('y-start')[0])
+          assert.equal(
+            await page
+              .locator('#grid .scroll-area-content')
+              .evaluate((content) =>
+                getComputedStyle(content).getPropertyValue('--cui-scroll-area-overflow-y-start').trim(),
+              ),
+            '0px',
+          )
+          assert.deepEqual(await page.evaluate(() => [edge('x-start'), edge('y-start')]), [
+            [false, 20],
+            [true, 21],
+          ])
+          await page.evaluate(() => {
+            document.documentElement.dir = 'rtl'
+          })
+          await page.waitForSelector('#grid[data-scroll-rtl]')
+          assert.deepEqual(await page.evaluate(() => geometry()), [true, true, true, false, true])
+          await page.evaluate(() => view.scrollTo(-37, view.scrollHeight))
+          await page.waitForFunction(() => edge('x-start')[1] === 37 && !edge('y-end')[0])
+          assert.deepEqual(
+            await page.evaluate(() => [
+              edge('x-start')[0],
+              edge('x-end')[1] === view.scrollWidth - view.clientWidth - 37,
+              edge('y-end'),
+            ]),
+            [true, true, [false, 0]],
+          )
+          await page.evaluate(() => view.scrollTo(-view.scrollWidth, 0))
+          await page.waitForFunction(() => edge('x-end')[1] === 0 && !edge('x-end')[0])
+          await page.evaluate(() => {
+            document.documentElement.dir = 'ltr'
+          })
+          await page.waitForSelector('#grid:not([data-scroll-rtl])')
+          assert.deepEqual(await page.evaluate(() => geometry()), [true, true, true, true, false])
+          await page.evaluate(() => {
+            view.firstElementChild.replaceChildren()
+            area.dispose()
+            document.documentElement.dir = 'rtl'
+          })
+          await page.waitForTimeout(80)
+          assert.equal(
+            await page
+              .locator('#grid')
+              .evaluate(
+                (root) =>
+                  !root.hasAttribute('data-scrollbar-gutter') &&
+                  !root.hasAttribute('data-scroll-rtl') &&
+                  !root.style.cssText.includes('overflow-') &&
+                  !root.getAttributeNames().some((key) => key.startsWith('data-overflow-')),
+              ),
+            true,
+          )
+        },
+      )
+
+      await run('observes direction on an idle ancestor without a resize or scroll', async () => {
+        await page.evaluate(() => {
+          const parent = document.createElement('section')
+          parent.id = 'language'
+          parent.innerHTML =
+            '<div class="scroll-area" style="width:200px;height:120px"><div class="scroll-area-viewport"><div class="scroll-area-content" style="height:300px"></div></div></div>'
+          document.body.append(parent)
+          new window.coreui.ScrollArea(parent.firstElementChild, {
+            orientation: 'vertical',
+            autoHide: false,
+          })
+        })
+        await page.waitForSelector('#language [data-overflow-y]')
+        await page.waitForTimeout(200)
+        const track = page.locator('#language .scroll-area-scrollbar')
+        const geometry = () => track.evaluate((el) => [el.offsetLeft, el.offsetWidth, el.offsetHeight])
+        assert.deepEqual(await geometry(), [186, 14, 120])
+        await page.locator('#language').evaluate((parent) => (parent.dir = 'rtl'))
+        await page.waitForSelector('#language [data-scroll-rtl]')
+        assert.deepEqual(await geometry(), [0, 14, 120])
+      })
+
+      await run('reserves a stable gutter on the enabled axis even when the content fits', async () => {
+        const result = await page.evaluate(() => {
+          const root = document.querySelector('#grid')
+          const Class = window.coreui.ScrollArea
+          Class.getOrCreateInstance(root).dispose()
+          const view = root.firstElementChild
+          view.innerHTML = '<div class="scroll-area-content">Short</div>'
+          root.style.setProperty('--cui-scroll-area-size', '16px')
+          return ['horizontal', 'vertical', 'both'].map((orientation) => {
+            const area = new Class(root, { orientation, scrollbarGutter: 'stable' })
+            const sizes = [
+              root.clientWidth - view.clientWidth,
+              root.clientHeight - view.clientHeight,
+              view.tabIndex,
+            ]
+            area.dispose()
+            return sizes
+          })
+        })
+        assert.deepEqual(result, [
+          [0, 20, -1],
+          [20, 0, -1],
+          [20, 20, -1],
+        ])
+      })
+
+      await run('hides the track immediately with its parent panel', async () => {
+        await page.waitForFunction(
+          () => getComputedStyle(document.querySelector('#menu .scroll-area-scrollbar')).opacity === '1',
+        )
+        const hidden = await page.locator('#menu .scroll-area-scrollbar').evaluate((track) => {
+          const { left, top } = track.getBoundingClientRect()
+          track.parentElement.parentElement.style.visibility = 'hidden'
+          return [
+            getComputedStyle(track).visibility,
+            track.contains(document.elementFromPoint(left + 5, top + 5)),
+          ]
+        })
+        assert.deepEqual(hidden, ['hidden', false])
+      })
+
+      await run('fades on hover and leave and respects reduced motion', async () => {
+        await page.mouse.move(1, 1)
+        await page.check('#hide')
+        const track = page.locator('#menu .scroll-area-scrollbar')
+        assert.equal(
+          await track.evaluate((el) => getComputedStyle(el).transitionDuration.split(',')[0]),
+          '0.15s',
+        )
+        await page
+          .locator('#menu')
+          .evaluate((root) => root.style.setProperty('--cui-scroll-area-fade-duration', '400ms'))
+        await page.locator('#menu').hover()
+        await page.waitForFunction(() => {
+          const style = getComputedStyle(document.querySelector('#menu .scroll-area-scrollbar'))
+          return Number(style.opacity) > 0 && Number(style.opacity) < 1
+        })
+        await page.waitForFunction(
+          () => getComputedStyle(document.querySelector('#menu .scroll-area-scrollbar')).opacity === '1',
+        )
+        await page.mouse.move(1, 1)
+        await page.waitForFunction(() => {
+          const style = getComputedStyle(document.querySelector('#menu .scroll-area-scrollbar'))
+          return style.pointerEvents === 'none' && Number(style.opacity) > 0 && Number(style.opacity) < 1
+        })
+        await page.locator('#menu').hover()
+        await page.waitForFunction(
+          () => getComputedStyle(document.querySelector('#menu .scroll-area-scrollbar')).opacity === '1',
+        )
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        try {
+          await page.mouse.move(1, 1)
+          await page.waitForSelector('#menu:not([data-scroll-visible])')
+          assert.deepEqual(
+            await track.evaluate((el) => [
+              getComputedStyle(el).opacity,
+              getComputedStyle(el).transitionDuration,
+            ]),
+            ['0', '0s'],
+          )
+          await page.locator('#menu').hover()
+          assert.equal(await track.evaluate((el) => getComputedStyle(el).opacity), '1')
+        } finally {
+          await page.emulateMedia({ reducedMotion: 'no-preference' })
+        }
       })
 
       await run('keeps focus and moves the thumb with keyboard and programmatic scrolling', async () => {
@@ -254,6 +509,538 @@ for (const name of engines) {
           assert.deepEqual(position, [80, 0])
         })
 
+      await run('scroll visibility ignores hover and focus and uses the HTML delay', async () => {
+        const menu = page.locator('#menu')
+        await menu.evaluate((root) => {
+          const Class = window.coreui.ScrollArea
+          Class.getOrCreateInstance(root).dispose()
+          root.dataset.coreuiVisibility = 'scroll'
+          root.dataset.coreuiAutoHideDelay = '150'
+          new Class(root)
+        })
+        await menu.hover()
+        const viewport = menu.locator('.scroll-area-viewport')
+        await viewport.focus()
+        assert.equal(await menu.getAttribute('data-scroll-visible'), null)
+        await viewport.evaluate((el) => (el.scrollTop = 90))
+        await page.waitForSelector('#menu[data-scrolling][data-scroll-visible]')
+        await page.waitForSelector('#menu[data-scrolling]:not([data-scroll-visible])')
+        assert.deepEqual(
+          await menu.evaluate((root) => {
+            const Class = window.coreui.ScrollArea
+            Class.getOrCreateInstance(root).dispose()
+            const area = new Class(root, { autoHide: false, autoHideDelay: 0 })
+            const mode = root.dataset.scrollbarVisibility
+            area.dispose()
+            return [mode, root.hasAttribute('data-scrollbar-visibility'), root.dataset.coreuiVisibility]
+          }),
+          ['auto', false, 'scroll'],
+        )
+      })
+
+      await run('always shows a full inert thumb without overflow', async () => {
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        try {
+          assert.deepEqual(
+            await page.locator('#menu').evaluate((root) => {
+              const Class = window.coreui.ScrollArea
+              Class.getOrCreateInstance(root).dispose()
+              root.querySelector('ul').replaceChildren()
+              const area = new Class(root, { visibility: 'always', autoHide: true })
+              const track = root.querySelector('.scroll-area-scrollbar')
+              const thumb = track.firstElementChild
+              const result = [
+                area.viewport.tabIndex,
+                getComputedStyle(track).visibility,
+                getComputedStyle(track).pointerEvents,
+                thumb.clientHeight === track.clientHeight,
+                track.clientHeight > 0,
+              ]
+              area.dispose()
+              new Class(root, { visibility: 'auto' })
+              return [
+                ...result,
+                getComputedStyle(root.querySelector('.scroll-area-scrollbar')).visibility,
+              ]
+            }),
+            [-1, 'visible', 'none', true, true, 'hidden'],
+          )
+        } finally {
+          await page.emulateMedia({ reducedMotion: 'no-preference' })
+        }
+      })
+
+      await run('edge events cross the threshold once and rearm after content grows', async () => {
+        assert.deepEqual(
+          await page.locator('#menu').evaluate((root) => {
+            const Class = window.coreui.ScrollArea
+            Class.getOrCreateInstance(root).dispose()
+            const events = []
+            for (const name of ['edgeReached', 'edgeLeft'])
+              root.addEventListener(name + '.coreui.scroll-area', (event) =>
+                events.push(name + ':' + event.detail.edge),
+              )
+            const area = new Class(root, { overflowEdgeThreshold: 20 })
+            const { viewport } = area
+            viewport.scrollTop = 20
+            area.update()
+            const initial = events.length
+            viewport.scrollTop = 21
+            area.update()
+            viewport.scrollTop = viewport.scrollHeight
+            area.update()
+            area.update()
+            const content = viewport.firstElementChild
+            content.append(...Array.from(content.children, (child) => child.cloneNode(true)))
+            area.update()
+            viewport.scrollTop = viewport.scrollHeight
+            area.update()
+            content.replaceChildren()
+            area.update()
+            return [initial, ...events]
+          }),
+          [0, 'edgeLeft:top', 'edgeReached:bottom', 'edgeLeft:bottom', 'edgeReached:bottom'],
+        )
+      })
+
+      await run('recognizes rounded scroll limits at zoom in both directions', async () => {
+        for (const dir of ['ltr', 'rtl']) {
+          const result = await page.locator('#grid').evaluate((root, dir) => {
+            const area = window.coreui.ScrollArea.getOrCreateInstance(root)
+            const { viewport } = area
+            root.dir = dir
+            root.style.cssText = 'width: 200px; height: 200px; zoom: 1.25'
+            const content = viewport.firstElementChild
+            content.replaceChildren()
+            content.style.cssText = 'display: block; min-width: 314px; height: 314px; padding: 0'
+            viewport.scrollTo(0, 0)
+            area.update()
+            const events = []
+            root.addEventListener('edgeReached.coreui.scroll-area', (event) =>
+              events.push(event.detail.edge),
+            )
+            area.scrollToEdge('bottom', 'instant')
+            area.scrollToEdge('end', 'instant')
+            area.update()
+            const progress = area.getScrollProgress()
+            const reached = events.slice().sort()
+            const overflow =
+              root.hasAttribute('data-overflow-y-end') || root.hasAttribute('data-overflow-x-end')
+            root.style.zoom = '1'
+            viewport.scrollTop = viewport.scrollHeight - viewport.clientHeight - 2
+            area.update()
+            return [progress, reached, overflow, root.hasAttribute('data-overflow-y-end')]
+          }, dir)
+          assert.deepEqual(result, [{ x: 1, y: 1 }, ['bottom', 'end'], false, true])
+        }
+      })
+
+      await run('keeps both ends distinct for a one pixel scroll range', async () => {
+        assert.deepEqual(
+          await page.locator('#menu').evaluate((root) => {
+            const area = window.coreui.ScrollArea.getOrCreateInstance(root)
+            const { viewport } = area
+            const content = viewport.firstElementChild
+            content.replaceChildren()
+            content.style.cssText = 'padding: 0; height: ' + (viewport.clientHeight + 1) + 'px'
+            area.update()
+            const start = area.getScrollProgress().y
+            area.scrollToEdge('bottom', 'instant')
+            return [start, area.getScrollProgress().y]
+          }),
+          [0, 1],
+        )
+      })
+
+      await run('reports logical RTL edges and stops notifications on disposal', async () => {
+        assert.deepEqual(
+          await page.locator('#grid').evaluate((root) => {
+            const Class = window.coreui.ScrollArea
+            Class.getOrCreateInstance(root).dispose()
+            root.dir = 'rtl'
+            const area = new Class(root)
+            const events = []
+            root.addEventListener('edgeReached.coreui.scroll-area', (event) =>
+              events.push('reached:' + event.detail.edge),
+            )
+            root.addEventListener('edgeLeft.coreui.scroll-area', (event) => {
+              events.push('left:' + event.detail.edge)
+              if (event.detail.edge === 'top') area.dispose()
+            })
+            area.viewport.scrollLeft = -area.viewport.scrollWidth
+            area.update()
+            area.viewport.scrollLeft = 0
+            area.update()
+            area.viewport.scrollTop = area.viewport.scrollHeight
+            area.update()
+            return events
+          }),
+          ['left:start', 'reached:end', 'reached:start', 'left:end', 'left:top'],
+        )
+      })
+
+      await run('keeps the scroll track visible throughout a paused drag', async () => {
+        await page.locator('#menu').evaluate((root) => {
+          const Class = window.coreui.ScrollArea
+          Class.getOrCreateInstance(root).dispose()
+          const area = new Class(root, { visibility: 'scroll', autoHideDelay: 200 })
+          area.viewport.scrollTop = 70
+        })
+        await page.waitForSelector('#menu[data-scroll-visible]')
+        const box = await page.locator('#menu .scroll-area-thumb').boundingBox()
+        await page.mouse.move(box.x + 2, box.y + 2)
+        await page.mouse.down()
+        try {
+          await page.waitForSelector('#menu[data-dragging]:not([data-scrolling])')
+          assert.equal(await page.locator('#menu[data-scroll-visible]').count(), 1)
+        } finally {
+          await page.mouse.up()
+        }
+        await page.waitForSelector('#menu:not([data-scroll-visible])')
+      })
+
+      await run('clears edge history when a scrolled list stops overflowing', async () => {
+        await page.locator('#menu').evaluate((root) => {
+          window.edges = []
+          for (const name of ['edgeReached', 'edgeLeft'])
+            root.addEventListener(name + '.coreui.scroll-area', (event) =>
+              edges.push(name + ':' + event.detail.edge),
+            )
+          const viewport = root.firstElementChild
+          viewport.scrollTop = viewport.scrollHeight
+        })
+        await page.waitForFunction(() => edges.includes('edgeReached:bottom'))
+        await page.locator('#menu .scroll-area-content').evaluate((el) => {
+          el.replaceChildren()
+          el.parentElement.dispatchEvent(new Event('scroll'))
+        })
+        await page.waitForSelector('#menu:not([data-overflow-y])')
+        assert.deepEqual(await page.evaluate(() => edges), ['edgeLeft:top', 'edgeReached:bottom'])
+      })
+
+      await run('uses the new direction when scrolling in the same frame', async () => {
+        const changes = await page.locator('#grid').evaluate(async (root) => {
+          const area = window.coreui.ScrollArea.getOrCreateInstance(root)
+          const view = area.viewport
+          const frame = () => new Promise(requestAnimationFrame)
+          view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2
+          area.update()
+          await frame()
+          const changes = []
+          for (const name of ['edgeReached', 'edgeLeft']) {
+            root.addEventListener(name + '.coreui.scroll-area', (event) =>
+              changes.push(name + ':' + event.detail.edge),
+            )
+          }
+          root.dir = 'rtl'
+          view.scrollLeft = -view.scrollWidth
+          await frame()
+          await frame()
+          return changes
+        })
+        assert.deepEqual(changes, ['edgeReached:end'])
+      })
+
+      await run(
+        'reads progress and scrolls to logical edges without moving the other axis',
+        async () => {
+          for (const dir of ['ltr', 'rtl']) {
+            const values = await page.locator('#grid').evaluate((root, dir) => {
+              const area = window.coreui.ScrollArea.getOrCreateInstance(root)
+              const view = area.viewport
+              root.dir = dir
+              area.setOverflowEdgeThreshold(10000)
+              area.scrollToEdge('top', 'instant')
+              area.scrollToEdge('start')
+              const start = area.getScrollProgress()
+              view.scrollLeft = ((dir === 'rtl' ? -1 : 1) * (view.scrollWidth - view.clientWidth)) / 2
+              view.scrollTop = (view.scrollHeight - view.clientHeight) / 2
+              const middle = area.getScrollProgress()
+              area.scrollToEdge('end', 'instant')
+              const end = area.getScrollProgress()
+              const sign = Math.sign(view.scrollLeft)
+              area.scrollToEdge('bottom')
+              const bottom = area.getScrollProgress()
+              area.scrollToEdge('start')
+              const left = area.getScrollProgress()
+              area.scrollToEdge('top')
+              return [start, middle, end, sign, bottom, left, area.getScrollProgress()]
+            }, dir)
+            const [start, middle, end, sign, bottom, left, top] = values
+            assert.deepEqual(start, { x: 0, y: 0 })
+            assert.ok(Math.abs(middle.x - 0.5) < 0.01 && Math.abs(middle.y - 0.5) < 0.01)
+            assert.deepEqual(end, { x: 1, y: middle.y })
+            assert.equal(sign, dir === 'rtl' ? -1 : 1)
+            assert.deepEqual(bottom, { x: 1, y: 1 })
+            assert.deepEqual(left, { x: 0, y: 1 })
+            assert.deepEqual(top, { x: 0, y: 0 })
+          }
+        },
+      )
+
+      await run('ignores inactive axes and validates edge commands', async () => {
+        assert.deepEqual(
+          await page.locator('#grid').evaluate((root) => {
+            const area = window.coreui.ScrollArea.getOrCreateInstance(root)
+            area.setOrientation('vertical')
+            area.scrollToEdge('end')
+            const x = area.viewport.scrollLeft
+            area.setOrientation('horizontal')
+            area.scrollToEdge('bottom')
+            const y = area.viewport.scrollTop
+            const errors = [['diagonal'], ['start', 'later']].map((args) => {
+              try {
+                area.scrollToEdge(...args)
+                return false
+              } catch (error) {
+                return error instanceof TypeError
+              }
+            })
+            area.dispose()
+            area.scrollToEdge('end')
+            area.setOrientation('both')
+            return [
+              x,
+              y,
+              ...errors,
+              area.getScrollProgress(),
+              area.viewport.scrollLeft,
+              root.hasAttribute('data-scroll-area'),
+            ]
+          }),
+          [0, 0, true, true, { x: 0, y: 0 }, 0, false],
+        )
+      })
+
+      await run('applies thumb limits on both axes and rejects invalid changes atomically', async () => {
+        assert.deepEqual(
+          await page.locator('#grid').evaluate((root) => {
+            const Class = window.coreui.ScrollArea
+            Class.getOrCreateInstance(root).dispose()
+            root.dataset.coreuiMinThumbSize = '12'
+            root.dataset.coreuiMaxThumbSize = '18'
+            const area = new Class(root)
+            const lengths = () => [
+              root.querySelector('[data-orientation="vertical"] .scroll-area-thumb').offsetHeight,
+              root.querySelector('[data-orientation="horizontal"] .scroll-area-thumb').offsetWidth,
+            ]
+            const initial = lengths()
+            area.setThumbSizeLimits(32, 32)
+            const fixed = lengths()
+            area.setMaxThumbSize(0)
+            area.setMinThumbSize(44)
+            const min = lengths().every((value) => value >= 44)
+            area.setThumbSizeLimits(12, 18)
+            const errors = [
+              () => area.setMinThumbSize(50),
+              () => area.setMaxThumbSize(-1),
+              () => area.setThumbSizeLimits(2, 1),
+              () => area.setOrientation('bad'),
+              () => area.setScrollbarGutter('bad'),
+              () => area.setVisibility('bad'),
+              () => area.setAutoHideDelay(Infinity),
+              () => area.setOverflowEdgeThreshold(-1),
+            ].map((call) => {
+              try {
+                call()
+                return false
+              } catch (error) {
+                return error instanceof TypeError
+              }
+            })
+            return [initial, fixed, min, errors.every(Boolean), lengths()]
+          }),
+          [[18, 18], [32, 32], true, true, [18, 18]],
+        )
+      })
+
+      await run('changes options in place without focus loss or synthetic edge events', async () => {
+        assert.deepEqual(
+          await page.locator('#menu').evaluate((root) => {
+            const Class = window.coreui.ScrollArea
+            const area = Class.getOrCreateInstance(root)
+            const view = area.viewport
+            view.focus()
+            view.scrollTop = 36
+            area.update()
+            const changes = []
+            for (const name of ['edgeReached', 'edgeLeft'])
+              root.addEventListener(name + '.coreui.scroll-area', (event) =>
+                changes.push(event.detail.edge),
+              )
+            area.setOverflowEdgeThreshold(40)
+            const near = !root.hasAttribute('data-overflow-y-start')
+            area.setOverflowEdgeThreshold(0)
+            area.setScrollbarGutter('stable')
+            area.setOrientation('both')
+            area.setOrientation('vertical')
+            area.enableAutoHide()
+            const hover = root.dataset.scrollbarVisibility
+            area.disableAutoHide()
+            return [
+              near,
+              changes,
+              hover,
+              root.dataset.scrollbarVisibility,
+              root.dataset.scrollbarGutter,
+              root.querySelectorAll('.scroll-area-scrollbar').length,
+              view === document.activeElement,
+              view.scrollTop,
+              area === Class.getOrCreateInstance(root),
+              area.viewport === view,
+            ]
+          }),
+          [true, [], 'hover', 'auto', 'stable', 1, true, 36, true, true],
+        )
+      })
+
+      await run(
+        'keeps track clicks independent of dragging and cancels capture on disable',
+        async () => {
+          const position = () =>
+            page.locator('#menu .scroll-area-viewport').evaluate((el) => el.scrollTop)
+          await page.locator('#menu').evaluate((root) => {
+            const Class = window.coreui.ScrollArea
+            Class.getOrCreateInstance(root).dispose()
+            root.dataset.coreuiThumbDrag = 'false'
+            root.dataset.coreuiTrackClick = 'false'
+            window.area = new Class(root, { trackClick: true })
+          })
+          const selector = '#menu .scroll-area-thumb'
+          const track = await page.locator('#menu .scroll-area-scrollbar').boundingBox()
+          const click = () => page.mouse.click(track.x + track.width / 2, track.y + track.height - 4)
+          await drag(page, selector, 0, 45)
+          assert.equal(await position(), 0)
+          await click()
+          assert.ok((await position()) > 0)
+          await page.evaluate(() => {
+            area.scrollToEdge('top')
+            area.enableThumbDrag()
+            area.disableTrackClick()
+          })
+          await click()
+          assert.equal(await position(), 0)
+          await drag(page, selector, 0, 45)
+          assert.ok((await position()) > 0)
+          const box = await page.locator(selector).boundingBox()
+          await page.mouse.move(box.x + 2, box.y + 2)
+          await page.mouse.down()
+          try {
+            await page.waitForSelector('#menu[data-dragging]')
+            const before = await position()
+            await page.evaluate(() => area.disableThumbDrag())
+            await page.mouse.move(box.x + 2, box.y + 52)
+            assert.equal(await position(), before)
+            assert.equal(await page.locator('#menu[data-dragging]').count(), 0)
+          } finally {
+            await page.mouse.up()
+          }
+          await page.evaluate(() => {
+            area.enableTrackClick()
+            area.scrollToEdge('top')
+          })
+          await click()
+          assert.ok((await position()) > 0)
+        },
+      )
+
+      await run('updates the hide delay and switches hover listeners in place', async () => {
+        await page.mouse.move(1, 1)
+        await page.locator('#menu').evaluate((root) => {
+          window.area = window.coreui.ScrollArea.getOrCreateInstance(root)
+          area.setVisibility('scroll')
+          area.setAutoHideDelay(10000)
+          area.scrollToEdge('bottom')
+        })
+        await page.waitForSelector('#menu[data-scroll-visible]')
+        await page.evaluate(() => area.setAutoHideDelay(0))
+        await page.waitForSelector('#menu:not([data-scroll-visible])')
+        await page.locator('#menu').hover()
+        assert.equal(await page.locator('#menu[data-scroll-visible]').count(), 0)
+        await page.evaluate(() => area.enableAutoHide())
+        await page.waitForSelector('#menu[data-scroll-visible]')
+        await page.mouse.move(1, 1)
+        await page.waitForSelector('#menu:not([data-scroll-visible])')
+      })
+
+      await run('drops pending edges when a listener disables the axis', async () => {
+        assert.deepEqual(
+          await page.locator('#grid').evaluate((root) => {
+            const events = []
+            const area = window.coreui.ScrollArea.getOrCreateInstance(root)
+            root.addEventListener('edgeLeft.coreui.scroll-area', (event) => {
+              events.push(event.detail.edge)
+              area.setOrientation('horizontal')
+            })
+            root.addEventListener('edgeReached.coreui.scroll-area', (event) =>
+              events.push(event.detail.edge),
+            )
+            area.scrollToEdge('bottom')
+            area.update()
+            return [events, area.getScrollProgress()]
+          }),
+          [['top'], { x: 0, y: 0 }],
+        )
+      })
+
+      await run('reads HTML interaction flags and honors code overrides', async () => {
+        const menu = page.locator('#menu')
+        await menu.evaluate((root) => {
+          const Class = window.coreui.ScrollArea
+          Class.getOrCreateInstance(root).dispose()
+          root.dataset.coreuiTrackClick = 'false'
+          root.dataset.coreuiThumbDrag = 'false'
+          window.area = new Class(root, { thumbDrag: true })
+        })
+        const track = await menu.locator('.scroll-area-scrollbar').boundingBox()
+        await page.mouse.click(track.x + 4, track.y + track.height - 4)
+        assert.equal(await page.evaluate(() => area.viewport.scrollTop), 0)
+        await drag(page, '#menu .scroll-area-thumb', 0, 50)
+        assert.ok((await page.evaluate(() => area.viewport.scrollTop)) > 0)
+        assert.deepEqual(
+          await menu.evaluate((root) => {
+            area.dispose()
+            const Class = window.coreui.ScrollArea
+            return [
+              ['coreuiTrackClick', 'yes'],
+              ['coreuiThumbDrag', ''],
+              ['coreuiMinThumbSize', '-1'],
+              ['coreuiMaxThumbSize', ' '],
+            ].map(([key, value]) => {
+              root.dataset[key] = value
+              try {
+                new Class(root)
+                return false
+              } catch (error) {
+                return error instanceof TypeError && !root.hasAttribute('data-scroll-area')
+              } finally {
+                delete root.dataset[key]
+              }
+            })
+          }),
+          [true, true, true, true],
+        )
+      })
+
+      await run('preserves pending edges across visibility and thumb changes', async () => {
+        await page.locator('#menu').evaluate((root) => {
+          const area = window.coreui.ScrollArea.getOrCreateInstance(root)
+          window.edges = []
+          root.addEventListener('edgeLeft.coreui.scroll-area', (event) => {
+            edges.push('left:' + event.detail.edge)
+            area.setMaxThumbSize(48)
+            edges.push('updated')
+          })
+          root.addEventListener('edgeReached.coreui.scroll-area', (event) =>
+            edges.push('reached:' + event.detail.edge),
+          )
+          area.scrollToEdge('bottom', 'instant')
+          area.setVisibility('always')
+        })
+        await page.waitForFunction(() => edges.includes('reached:bottom'))
+        assert.deepEqual(await page.evaluate(() => edges), ['left:top', 'updated', 'reached:bottom'])
+      })
+
       await run('auto-hides after scroll but stays visible with focus', async () => {
         await page.check('#hide')
         const root = page.locator('#menu')
@@ -340,7 +1127,18 @@ for (const name of engines) {
         })
       if (name === 'chromium')
         await run('keeps native scrollbars in forced colors', async () => {
+          await page.locator('#menu').evaluate((root) => {
+            const Class = window.coreui.ScrollArea
+            Class.getOrCreateInstance(root).dispose()
+            new Class(root, { orientation: 'vertical', scrollbarGutter: 'stable' })
+          })
           await page.emulateMedia({ forcedColors: 'active' })
+          assert.equal(
+            await page
+              .locator('#menu')
+              .evaluate((root) => getComputedStyle(root.firstElementChild).marginInlineEnd),
+            '0px',
+          )
           assert.equal(
             await page
               .locator('#menu .scroll-area-scrollbar')

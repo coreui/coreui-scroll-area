@@ -1,0 +1,65 @@
+{
+  "name": "ScrollAreaOptions",
+  "props": [
+    {
+      "name": "autoHide",
+      "type": "boolean",
+      "description": "Use hover for true and auto for false when visibility is omitted.",
+      "default": "true"
+    },
+    {
+      "name": "autoHideDelay",
+      "type": "number",
+      "description": "Delay in milliseconds before hover or scroll tracks start fading out. Accepts values from 0 to 2147483647.",
+      "default": "600"
+    },
+    {
+      "name": "maxThumbSize",
+      "type": "number",
+      "description": "Maximum thumb length in pixels. Zero removes the upper limit. A positive maximum must be at least minThumbSize.",
+      "default": "0"
+    },
+    {
+      "name": "minThumbSize",
+      "type": "number",
+      "description": "Minimum thumb length in pixels, capped at half the track on short tracks.",
+      "default": "24"
+    },
+    {
+      "name": "orientation",
+      "type": "'vertical' | 'horizontal' | 'both'",
+      "description": "Enable the specified axes. The other axis is hidden in a single-axis layout.",
+      "default": "both"
+    },
+    {
+      "name": "overflowEdgeThreshold",
+      "type": "number",
+      "description": "Show each edge attribute when the remaining distance exceeds this number of pixels. Use a finite, non-negative value.",
+      "default": "0"
+    },
+    {
+      "name": "scrollbarGutter",
+      "type": "'overlay' | 'stable'",
+      "description": "Use `stable` to reserve space for each enabled custom scrollbar, even while hidden. With `overlay`, tracks sit over the content.",
+      "default": "overlay"
+    },
+    {
+      "name": "thumbDrag",
+      "type": "boolean",
+      "description": "Allow dragging the thumb.",
+      "default": "true"
+    },
+    {
+      "name": "trackClick",
+      "type": "boolean",
+      "description": "Scroll one viewport when the track outside the thumb is clicked.",
+      "default": "true"
+    },
+    {
+      "name": "visibility",
+      "type": "'hover' | 'scroll' | 'auto' | 'always'",
+      "description": "Choose hover, scroll, auto or always. An explicit mode overrides autoHide.",
+      "default": "hover"
+    }
+  ]
+}

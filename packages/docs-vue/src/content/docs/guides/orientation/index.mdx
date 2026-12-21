@@ -1,0 +1,32 @@
+---
+title: "Vue Scroll Area Orientation"
+name: "Orientation"
+description: "Choose vertical, horizontal or two-dimensional scrolling."
+---
+
+import ScrollAreaOrientationExample from './examples/ScrollAreaOrientationExample.vue'
+import ScrollAreaOrientationExampleRaw from './examples/ScrollAreaOrientationExample.vue?raw'
+import '@coreui/scroll-area/styles.css'
+import ScrollAreaHorizontalExample from './examples/ScrollAreaHorizontalExample.vue'
+import ScrollAreaHorizontalExampleRaw from './examples/ScrollAreaHorizontalExample.vue?raw'
+
+
+## Both axes
+
+The default orientation is `both`. Each track appears only when its axis overflows. Give a wide table a minimum width and constrain the container height.
+
+<Example code={ScrollAreaOrientationExampleRaw} name="ScrollAreaOrientationExample" componentName="Vue Scroll Area">
+  <ScrollAreaOrientationExample client:only="vue" />
+</Example>
+
+## Horizontal
+
+Keep the row on one line and give it enough height for the horizontal track. The viewport hides vertical overflow.
+
+<Example code={ScrollAreaHorizontalExampleRaw} name="ScrollAreaHorizontalExample" componentName="Vue Scroll Area">
+  <ScrollAreaHorizontalExample client:only="vue" />
+</Example>
+
+## Vertical
+
+Use `vertical` for [a list of files](/getting-started/introduction/). Long names should wrap because the viewport hides horizontal overflow.

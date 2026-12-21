@@ -1,0 +1,38 @@
+---
+title: "Scroll Area Orientation"
+name: "Orientation"
+description: "Choose vertical, horizontal or two-dimensional scrolling."
+---
+
+import ScrollAreaOrientationExample from './examples/ScrollAreaOrientationExample.astro'
+import tableHtml from './examples/ScrollAreaOrientationExample.html?raw'
+import tableJs from './examples/ScrollAreaOrientationExample.js?raw'
+import '@coreui/scroll-area/styles.css'
+import ScrollAreaHorizontalExample from './examples/ScrollAreaHorizontalExample.astro'
+import rowHtml from './examples/ScrollAreaHorizontalExample.html?raw'
+import rowJs from './examples/ScrollAreaHorizontalExample.js?raw'
+
+
+## Both axes
+
+The default orientation is `both`. Each track appears only when its axis overflows. Give a wide table a minimum width and constrain the container height.
+
+<Example code={tableHtml} />
+
+<ScrollAreaOrientationExample />
+
+<Code code={tableJs} lang="js" />
+
+## Horizontal
+
+Keep the row on one line and give it enough height for the horizontal track. The viewport hides vertical overflow.
+
+<Example code={rowHtml} />
+
+<ScrollAreaHorizontalExample />
+
+<Code code={rowJs} lang="js" />
+
+## Vertical
+
+Use `vertical` for [a list of files](/getting-started/introduction/). Long names should wrap because the viewport hides horizontal overflow.

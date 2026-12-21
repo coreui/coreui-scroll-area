@@ -1,0 +1,35 @@
+---
+title: "Angular Scroll Area ScrollAreaComponent"
+name: "ScrollAreaComponent"
+description: "Options, events and access to the scrolling element in Angular."
+---
+
+import ScrollAreaHandle from '@api/ScrollAreaHandle.api.json'
+import ScrollAreaComponent from '@api/ScrollAreaComponent.api.json'
+
+## Inputs and outputs
+
+<Api data={ScrollAreaComponent} />
+
+## Accessing the viewport
+
+Declare `#area` on the `c-scroll-area` component in your template.
+Once mounted, `area.viewport` is the scrolling element. Use its native `scrollTo()` and `scrollBy()` methods. See [Scroll position](/guides/scroll-position/).
+
+Call `area.update()` for an immediate measurement after a layout change.
+
+## Reference methods
+
+<Api data={ScrollAreaHandle} />
+
+Use the component inputs to update options on the same instance. See [Thumb size and interaction](/getting-started/playground/#thumb-size-and-interaction).
+
+## Edge events
+
+`(edgeReached)` fires when an edge comes within `overflowEdgeThreshold` pixels. `(edgeLeft)` fires when it moves farther away. The handler receives `top`, `bottom`, `start` or `end`. In RTL, `start` is on the right.
+
+Each crossing fires once. Initial measurement and axes without overflow are silent. Resizing or editing content can also cross the threshold. See [Infinite scroll](/guides/scroll-position/#infinite-scroll).
+
+## Layout changes
+
+Changes to the size, text, child elements and inherited `dir` are measured automatically. Use `update()` when an external stylesheet changes the scroll range without a resize or DOM mutation. See [Right to left](/guides/rtl/) and [Customizing](/guides/customizing/).

@@ -1,0 +1,32 @@
+---
+title: "React Scroll Area Quickstart"
+name: "Quickstart"
+description: "Make a list scroll vertically and keep its place in the tab order."
+---
+
+import { ScrollAreaQuickstartExample } from './examples/ScrollAreaQuickstartExample'
+import ScrollAreaQuickstartExampleRaw from './examples/ScrollAreaQuickstartExample.tsx?raw'
+import '@coreui/scroll-area/styles.css'
+
+## Constrain the height
+
+After [installation](/getting-started/installation/), give the root a height or place it in a bounded flex or grid layout. If it grows with the list, there is nothing to scroll. A flex child may need `min-height: 0`.
+
+## Add the list
+
+Put the list inside `CScrollArea`. The component manages the viewport and content wrapper.
+With `vertical`, text must fit or wrap within the available width.
+
+<Example code={ScrollAreaQuickstartExampleRaw} name="ScrollAreaQuickstartExample" componentName="React Scroll Area">
+  <ScrollAreaQuickstartExample client:only="react" />
+</Example>
+
+## Try the scrollbar
+
+Hover over the list, focus it with Tab or scroll its contents. The thumb appears while you interact.
+By default, the tracks start fading out after 600 ms of inactivity once the pointer and focus leave. Change the wait with `autoHideDelay` or [try another visibility mode](/getting-started/playground/). Both fades take 150 ms by default and respect reduced motion.
+Set `autoHide={false}` to keep them visible whenever the list overflows.
+
+The component keeps the viewport when its options change.
+
+Experiment with the settings in the [playground](/getting-started/playground/).

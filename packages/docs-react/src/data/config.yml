@@ -1,0 +1,31 @@
+siteName: CoreUI Scroll Area
+edition: free
+proBanner: false
+framework: React.js
+frameworkKey: react
+frameworks:
+  - name: Angular
+    key: angular
+    href: https://coreui.io/scroll-area/angular/docs/getting-started/introduction/
+  - name: JavaScript / Vanilla JS
+    key: bootstrap
+    href: https://coreui.io/scroll-area/docs/getting-started/introduction/
+  - name: React.js
+    key: react
+    href: https://coreui.io/scroll-area/react/docs/getting-started/introduction/
+  - name: Vue.js
+    key: vue
+    href: https://coreui.io/scroll-area/vue/docs/getting-started/introduction/
+header:
+  github: https://github.com/coreui/coreui-scroll-area
+  x: https://x.com/core_ui
+  discord: https://discord.gg/KnqfbJT4dh
+seo:
+  url: https://coreui.io/scroll-area/react/docs
+  titleTemplate: '%s · CoreUI Scroll Area'
+  description: Native scrolling with customizable overlay scrollbars for JavaScript, React, Vue and Angular.
+  image: https://coreui.io/images/og-image.jpg
+  twitter: core_ui
+  author: CoreUI
+  themeColor: '#321fdb'
+  favicon: /favicon.svg

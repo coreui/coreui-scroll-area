@@ -1,0 +1,42 @@
+---
+title: "Scroll Area ScrollArea"
+name: "ScrollArea"
+description: "Options, events and access to the scrolling element in JavaScript."
+---
+
+import ScrollAreaOptions from '@api/ScrollAreaOptions.api.json'
+import ScrollArea from '@api/ScrollArea.api.json'
+
+```ts
+import { ScrollArea } from '@coreui/scroll-area'
+
+const area = ScrollArea.getOrCreateInstance(root, { orientation: 'vertical' })
+```
+
+## Options
+
+<Api data={ScrollAreaOptions} />
+
+Options passed at creation take precedence over `data-coreui-min-thumb-size`, `data-coreui-max-thumb-size`, `data-coreui-thumb-drag`, `data-coreui-track-click`, `data-coreui-visibility`, `data-coreui-auto-hide-delay`, `data-coreui-orientation`, `data-coreui-auto-hide`, `data-coreui-overflow-edge-threshold` and `data-coreui-scrollbar-gutter`. Use `true` or `false` for auto-hide and a non-negative number of pixels for the threshold.
+
+## Instance
+
+<Api data={ScrollArea} />
+
+`ScrollArea.getOrCreateInstance()` is a static method. Calling it again leaves the existing options in place. The constructor throws a `TypeError` on duplicate initialization, invalid options or missing wrappers. Calling `dispose()` twice is safe.
+
+Use the setters above to update a live area. Use `setThumbSizeLimits(min, max)` when the two new limits would conflict with the old ones. An invalid change leaves the previous setting in place. See [Thumb size and interaction](/getting-started/playground/#thumb-size-and-interaction).
+
+## Events
+
+Listen for the native `scroll` event on `area.viewport`. Remove your own listeners before teardown. See [Scroll position](/guides/scroll-position/).
+
+## Edge events
+
+`edgeReached.coreui.scroll-area` fires when an edge comes within `overflowEdgeThreshold` pixels. `edgeLeft.coreui.scroll-area` fires when it moves farther away. Listen on the root and read `event.detail.edge` for `top`, `bottom`, `start` or `end`. In RTL, `start` is on the right.
+
+Each crossing fires once. Initial measurement and axes without overflow are silent. Resizing or editing content can also cross the threshold. These events do not bubble. See [Infinite scroll](/guides/scroll-position/#infinite-scroll).
+
+## Layout changes
+
+Changes to the size, text, child elements and inherited `dir` are measured automatically. Use `update()` when an external stylesheet changes the scroll range without a resize or DOM mutation. See [Right to left](/guides/rtl/) and [Customizing](/guides/customizing/).

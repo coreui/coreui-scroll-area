@@ -1,3 +1,11 @@
+import type { ScrollAreaEdge } from './index.js'
+import type { ResolvedOptions } from './options.js'
+
+export interface EdgeChange {
+  edge: ScrollAreaEdge
+  reached: boolean
+}
+
 interface Gesture {
   id: number
   start: number
@@ -13,8 +21,14 @@ export class Scrollbar {
   readonly #thumb: HTMLDivElement
   readonly #viewport: HTMLElement
   readonly #horizontal: boolean
+  readonly #root: HTMLElement
+  readonly #options: ResolvedOptions
+  readonly #startEdge: string
+  readonly #endEdge: string
   readonly #capture: (bar: Scrollbar, active: boolean) => boolean
   readonly #pan: (dx: number, dy: number, unit?: number) => boolean
+  #atStart: boolean | undefined
+  #atEnd: boolean | undefined
   #gesture: Gesture | undefined
   #rtl = false
   #range = 0
@@ -24,11 +38,17 @@ export class Scrollbar {
   constructor(
     viewport: HTMLElement,
     axis: 'horizontal' | 'vertical',
+    options: ResolvedOptions,
     signal: AbortSignal,
     capture: (bar: Scrollbar, active: boolean) => boolean,
     pan: (dx: number, dy: number, unit?: number) => boolean,
   ) {
     this.#viewport = viewport
+    this.#root = viewport.parentElement!
+    this.#options = options
+    const prefix = axis === 'horizontal' ? 'overflow-x-' : 'overflow-y-'
+    this.#startEdge = prefix + 'start'
+    this.#endEdge = prefix + 'end'
     this.#horizontal = axis === 'horizontal'
     this.#capture = capture
     this.#pan = pan
@@ -49,50 +69,112 @@ export class Scrollbar {
       track.addEventListener(
         name,
         (event) => {
-          if (event.pointerId === this.#gesture?.id) this.#stop()
+          if (event.pointerId === this.#gesture?.id) this.stop()
         },
         { signal },
       )
     }
   }
 
-  measure(rtl: boolean): void {
-    const viewport = this.#viewport
+  get axis(): 'x' | 'y' {
+    return this.#horizontal ? 'x' : 'y'
+  }
+
+  get progress(): number {
+    const range = this.#currentRange
+    const rtl = this.#horizontal && getComputedStyle(this.#viewport).direction === 'rtl'
+    return range ? this.#logicalOffset(range, rtl) / range : 0
+  }
+
+  get rangeChanged(): boolean {
+    return this.#range !== this.#currentRange
+  }
+
+  measure(rtl: boolean, changes: EdgeChange[] | undefined, reset: boolean): void {
+    if (reset) {
+      this.#atStart = undefined
+      this.#atEnd = undefined
+    }
     const size = this.#size
-    const total = this.#horizontal ? viewport.scrollWidth : viewport.scrollHeight
     const length = this.#horizontal ? this.track.clientWidth : this.track.clientHeight
     this.#rtl = rtl && this.#horizontal
-    this.#range = Math.max(0, total - size)
+    this.#range = this.#currentRange
     this.#length = length
     if (!length || !size || !this.#range) {
       this.#travel = 0
-      this.#stop()
+      this.stop()
+      if (this.#options.visibility === 'always') {
+        this.#thumb.style[this.#horizontal ? 'width' : 'height'] = '100%'
+        this.#thumb.style.transform = ''
+      }
+      this.position(changes)
       return
     }
-    const thumb = Math.min(length, Math.max(Math.min(24, length / 2), (length * size) / total))
+    const { minThumbSize, maxThumbSize } = this.#options
+    const thumb = Math.min(
+      maxThumbSize || length,
+      Math.max(Math.min(minThumbSize, length / 2), (length * size) / (this.#range + size)),
+    )
     this.#travel = length - thumb
     this.#thumb.style[this.#horizontal ? 'width' : 'height'] = thumb + 'px'
-    this.position()
+    this.position(changes)
   }
 
-  position(): void {
+  position(changes?: EdgeChange[]): void {
+    const start = this.#logicalOffset(this.#range, this.#rtl)
+    const position = this.#rtl ? this.#range - start : start
+    const atStart = this.#edge(this.#startEdge, start)
+    const atEnd = this.#edge(this.#endEdge, this.#range - start)
+    if (changes) {
+      if (this.#range && this.#atStart !== undefined && atStart !== this.#atStart) {
+        changes.push({ edge: this.#horizontal ? 'start' : 'top', reached: atStart })
+      }
+      if (this.#range && this.#atEnd !== undefined && atEnd !== this.#atEnd) {
+        changes.push({ edge: this.#horizontal ? 'end' : 'bottom', reached: atEnd })
+      }
+      this.#atStart = this.#range ? atStart : undefined
+      this.#atEnd = this.#range ? atEnd : undefined
+    }
     if (!this.#travel) return
-    const offset = (this.#offset / this.#range) * this.#travel
+    const offset = (position / this.#range) * this.#travel
     this.#thumb.style.transform = (this.#horizontal ? 'translateX(' : 'translateY(') + offset + 'px)'
   }
 
   dispose(): void {
-    this.#stop()
+    this.stop()
     this.track.remove()
+    for (const edge of [this.#startEdge, this.#endEdge]) {
+      this.#root.removeAttribute('data-' + edge)
+      this.#root.style.removeProperty('--cui-scroll-area-' + edge)
+    }
+  }
+
+  #edge(edge: string, distance: number): boolean {
+    const reached = distance <= this.#options.overflowEdgeThreshold
+    this.#root.toggleAttribute('data-' + edge, !reached)
+    this.#root.style.setProperty('--cui-scroll-area-' + edge, distance + 'px')
+    return reached
+  }
+
+  get #currentRange(): number {
+    const size = this.#size
+    const total = this.#horizontal ? this.#viewport.scrollWidth : this.#viewport.scrollHeight
+    return size ? Math.max(0, total - size) : 0
   }
 
   get #size(): number {
     return this.#horizontal ? this.#viewport.clientWidth : this.#viewport.clientHeight
   }
 
-  get #offset(): number {
+  #logicalOffset(range: number, rtl: boolean): number {
     const value = this.#horizontal ? this.#viewport.scrollLeft : this.#viewport.scrollTop
-    return Math.max(0, Math.min(this.#range, this.#rtl ? value + this.#range : value))
+    const offset = Math.max(0, rtl ? -value : value)
+    return offset > 0 && range - offset <= 1 ? range : offset
+  }
+
+  get #offset(): number {
+    const start = this.#logicalOffset(this.#range, this.#rtl)
+    return this.#rtl ? this.#range - start : start
   }
 
   #scroll(offset: number): void {
@@ -132,13 +214,16 @@ export class Scrollbar {
   }
 
   #start(event: PointerEvent): void {
-    if (!event.isPrimary || event.button !== 0 || !this.#travel || !this.#capture(this, true)) return
-    event.preventDefault()
-    this.track.setPointerCapture(event.pointerId)
+    if (!event.isPrimary || event.button !== 0 || !this.#travel) return
     const start = this.#point(event)
     const thumbStart = (this.#offset / this.#range) * this.#travel
     const onThumb = start >= thumbStart && start <= thumbStart + this.#length - this.#travel
     const mode = onThumb ? 'thumb' : event.pointerType === 'touch' ? 'touch' : 'page'
+    if (mode === 'thumb' && !this.#options.thumbDrag) return
+    if (mode === 'page' && !this.#options.trackClick) return
+    if (!this.#capture(this, true)) return
+    event.preventDefault()
+    this.track.setPointerCapture(event.pointerId)
     this.#gesture = {
       id: event.pointerId,
       start,
@@ -170,16 +255,16 @@ export class Scrollbar {
   #end(event: PointerEvent): void {
     const gesture = this.#gesture
     if (!gesture || event.pointerId !== gesture.id) return
-    if (gesture.mode !== 'thumb' && !gesture.moved) {
+    if (this.#options.trackClick && gesture.mode !== 'thumb' && !gesture.moved) {
       const before = gesture.start < (this.#offset / this.#range) * this.#travel
       this.#scroll(this.#offset + (before ? -this.#size : this.#size))
     }
-    this.#stop()
+    this.stop()
   }
 
-  #stop(): void {
+  stop(mode?: 'thumb' | 'page'): void {
     const gesture = this.#gesture
-    if (!gesture) return
+    if (!gesture || (mode && gesture.mode !== mode)) return
     this.#gesture = undefined
     if (this.track.hasPointerCapture(gesture.id)) this.track.releasePointerCapture(gesture.id)
     this.#capture(this, false)

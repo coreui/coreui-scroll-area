@@ -1,0 +1,32 @@
+---
+title: "Angular Scroll Area Orientation"
+name: "Orientation"
+description: "Choose vertical, horizontal or two-dimensional scrolling."
+---
+
+import { ScrollAreaOrientationExample } from './examples/scroll-area-orientation-example'
+import ScrollAreaOrientationExampleRaw from './examples/scroll-area-orientation-example.ts?raw'
+import '@coreui/scroll-area/styles.css'
+import { ScrollAreaHorizontalExample } from './examples/scroll-area-horizontal-example'
+import ScrollAreaHorizontalExampleRaw from './examples/scroll-area-horizontal-example.ts?raw'
+
+
+## Both axes
+
+The default orientation is `both`. Each track appears only when its axis overflows. Give a wide table a minimum width and constrain the container height.
+
+<Example code={ScrollAreaOrientationExampleRaw} lang="ts" name="ScrollAreaOrientationExample" componentName="Angular Scroll Area">
+  <ScrollAreaOrientationExample client:visible />
+</Example>
+
+## Horizontal
+
+Keep the row on one line and give it enough height for the horizontal track. The viewport hides vertical overflow.
+
+<Example code={ScrollAreaHorizontalExampleRaw} lang="ts" name="ScrollAreaHorizontalExample" componentName="Angular Scroll Area">
+  <ScrollAreaHorizontalExample client:visible />
+</Example>
+
+## Vertical
+
+Use `vertical` for [a list of files](/getting-started/introduction/). Long names should wrap because the viewport hides horizontal overflow.

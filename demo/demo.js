@@ -43,11 +43,11 @@ document.querySelector('#add').addEventListener('click', addEvent)
 const areas = document.querySelectorAll('.scroll-area')
 document.querySelector('#hide').addEventListener('change', (event) => {
   for (const root of areas) {
-    window.coreui.ScrollArea.getOrCreateInstance(root).dispose()
-    window.coreui.ScrollArea.getOrCreateInstance(root, { autoHide: event.target.checked })
+    const area = window.coreui.ScrollArea.getOrCreateInstance(root)
+    if (event.target.checked) area.enableAutoHide()
+    else area.disableAutoHide()
   }
 })
 document.querySelector('#rtl').addEventListener('change', (event) => {
   document.querySelector('.examples').dir = event.target.checked ? 'rtl' : 'ltr'
-  for (const root of areas) window.coreui.ScrollArea.getOrCreateInstance(root).update()
 })

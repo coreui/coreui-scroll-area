@@ -1,0 +1,27 @@
+---
+title: "Scroll Area Right to left"
+name: "Right to left"
+description: "Position the vertical scrollbar for right-to-left content."
+---
+
+import ScrollAreaDirectionExample from './examples/ScrollAreaDirectionExample.astro'
+import markup from './examples/ScrollAreaDirectionExample.html?raw'
+import script from './examples/ScrollAreaDirectionExample.js?raw'
+import '@coreui/scroll-area/styles.css'
+
+## Set the direction
+
+The computed direction of the viewport determines the position of the vertical track.
+Set `dir="rtl"` on the root or a parent. The vertical overlay moves to the left.
+
+<Example code={markup} />
+
+<ScrollAreaDirectionExample />
+
+<Code code={script} lang="js" />
+
+## Change direction at runtime
+
+Change `dir` on the viewport, the root or a parent. Scroll Area reads the computed direction on the next animation frame. A change in the window size is unnecessary. The horizontal start edge is on the right in RTL.
+
+Try switching **RTL** in the [playground](/getting-started/playground/).
