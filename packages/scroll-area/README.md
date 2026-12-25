@@ -2,6 +2,10 @@
 
 CoreUI Scroll Area keeps the browser in charge of scrolling and draws draggable tracks over a native viewport. It works without the rest of CoreUI.
 
+```sh
+npm install @coreui/scroll-area
+```
+
 ## Markup
 
 Give the root a constrained height or a bounded flex or grid slot. Inside it, use one direct viewport and one direct content element. The library adds tracks alongside the viewport and leaves the content in place.
@@ -35,11 +39,11 @@ Importing the module does not scan the document. Create instances after mounting
 
 ## Standalone HTML
 
-Copy the stylesheet and browser bundle from `dist/` to your public assets. Load the stylesheet before the script.
+Load the stylesheet before the script. Replace `VERSION` with the release you use, or serve both files from `dist/` yourself.
 
 ```html
-<link rel="stylesheet" href="/assets/styles.css">
-<script defer src="/assets/coreui-scroll-area.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@VERSION/dist/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@VERSION/dist/coreui-scroll-area.min.js"></script>
 ```
 
 The script initializes elements marked with `data-coreui-scroll-area` once the document is ready. For roots added later use `window.coreui.ScrollArea.getOrCreateInstance(root)`. Choose one entry point per page.

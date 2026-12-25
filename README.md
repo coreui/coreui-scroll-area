@@ -2,6 +2,12 @@
 
 Native scrolling with customizable overlay scrollbars. The React, Vue and Angular components share the vanilla implementation and stylesheet. Each package includes TypeScript declarations.
 
+```sh
+npm install @coreui/scroll-area
+```
+
+Add the adapter for your framework in the same version, for example `npm install @coreui/react-scroll-area @coreui/scroll-area`.
+
 ## Documentation
 
 Run `npm ci` and `npm run docs:build` to build the packages, generate the API tables and build the four Astro sites. Each site uses `@coreui/astro-docs` and lives in its own workspace.
@@ -45,7 +51,7 @@ Lint builds the packages, type-checks example consumers and checks formatting. T
 Run `npm pack -w packages/scroll-area -w packages/react-scroll-area` from the repository root for React. Substitute the corresponding workspace for Vue or Angular. Install both archives together in the consuming project. For example, from a React app in a sibling directory, run
 
 ```sh
-npm install ../coreui-scroll-area/coreui-scroll-area-0.0.0.tgz ../coreui-scroll-area/coreui-react-scroll-area-0.0.0.tgz
+npm install ../coreui-scroll-area/coreui-scroll-area-0.1.0.tgz ../coreui-scroll-area/coreui-react-scroll-area-0.1.0.tgz
 ```
 
 ## License

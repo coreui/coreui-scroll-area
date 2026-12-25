@@ -1,9 +1,20 @@
 {
   "name": "@coreui/vue-scroll-area",
   "description": "CoreUI Scroll Area for Vue",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "keywords": [
+    "coreui",
+    "vue",
+    "custom-scrollbar",
+    "overlay-scrollbars",
+    "scroll-area",
+    "scrollbar"
+  ],
   "author": "The CoreUI Team",
   "homepage": "https://coreui.io",
+  "bugs": {
+    "url": "https://github.com/coreui/coreui-scroll-area/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/coreui/coreui-scroll-area.git",
@@ -15,6 +26,9 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -27,7 +41,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@coreui/scroll-area": "0.0.0"
+    "@coreui/scroll-area": "0.1.0"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

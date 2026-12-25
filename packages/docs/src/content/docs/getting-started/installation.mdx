@@ -4,20 +4,10 @@ name: "Installation"
 description: "Set up CoreUI Scroll Area and its shared stylesheet in JavaScript."
 ---
 
-## Local packages
-
-The packages are available from the repository. From its root, build the workspaces and create the archives.
+## npm
 
 ```sh
-npm ci
-npm run build
-npm pack -w packages/scroll-area
-```
-
-In an application next to the `coreui-scroll-area` directory, install the archive.
-
-```sh
-npm install ../coreui-scroll-area/coreui-scroll-area-0.0.0.tgz
+npm install @coreui/scroll-area
 ```
 
 Load the shared stylesheet once in your application entry point.
@@ -36,11 +26,11 @@ Importing the module does not scan the document. Create an instance after the ma
 
 ## Standalone HTML
 
-For a page without a bundler, copy `styles.css` and `coreui-scroll-area.min.js` from `node_modules/@coreui/scroll-area/dist/` into your assets directory.
+For a page without a bundler, load the stylesheet and the script from a CDN. Replace `VERSION` with the release you use. To host them yourself, copy `styles.css` and `coreui-scroll-area.min.js` from `node_modules/@coreui/scroll-area/dist/`.
 
 ```html
-<link rel="stylesheet" href="/assets/styles.css">
-<script defer src="/assets/coreui-scroll-area.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@VERSION/dist/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@VERSION/dist/coreui-scroll-area.min.js"></script>
 
 <div class="scroll-area" data-coreui-scroll-area data-coreui-orientation="vertical"
      style="height: 8rem">

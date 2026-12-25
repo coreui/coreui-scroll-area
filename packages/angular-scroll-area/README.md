@@ -1,6 +1,12 @@
 # @coreui/angular-scroll-area
 
-For Angular 22. Install the matching `@coreui/scroll-area` package alongside this adapter. Add `@import "@coreui/scroll-area/styles.css";` to the global stylesheet.
+For Angular 22. Install the adapter with `@coreui/scroll-area`, which carries the shared stylesheet, in the same version.
+
+```sh
+npm install @coreui/angular-scroll-area @coreui/scroll-area
+```
+
+Add `@import "@coreui/scroll-area/styles.css";` to the global stylesheet.
 
 ```ts
 import { Component, input } from '@angular/core'
@@ -35,7 +41,7 @@ export class Activity {
 - Without an explicit mode, scrollbars appear on hover, focus, scroll or drag. Use `[autoHide]="false"` to keep them visible whenever content overflows.
 - Use `ariaLabel` or `ariaLabelledby` to name the focusable viewport. A reference to a heading takes precedence over a direct label.
 - `(viewportScroll)` receives the original native `Event`. After mounting, use `area.viewport` to read or change the scroll position. Call `area.update()` for an immediate measurement after external CSS changes the range. Text edits and changes to `dir` are observed automatically.
-- Set `scrollbarGutter` to `stable` to reserve space and `overflowEdgeThreshold` to a non-negative pixel distance for edge attributes. See the [shared styles](../scroll-area/README.md#styling).
+- Set `scrollbarGutter` to `stable` to reserve space and `overflowEdgeThreshold` to a non-negative pixel distance for edge attributes. See the [shared styles](https://github.com/coreui/coreui-scroll-area/blob/main/packages/scroll-area/README.md#styling).
 - `area.getScrollProgress()` returns logical fractions `{ x, y }` between 0 and 1. Use `area.scrollToEdge('end', 'instant')` to scroll horizontally to the end or choose `start`, `top` or `bottom`.
 - Use `minThumbSize` (24 px) and `maxThumbSize` (0 for unlimited) to set length limits. Set `thumbDrag` or `trackClick` to false to turn off either interaction.
 

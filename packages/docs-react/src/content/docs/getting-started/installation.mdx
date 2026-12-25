@@ -4,21 +4,13 @@ name: "Installation"
 description: "Set up CoreUI Scroll Area and its shared stylesheet in React."
 ---
 
-## Local packages
-
-The packages are available from the repository. From its root, build the workspaces and create the archives.
+## npm
 
 ```sh
-npm ci
-npm run build
-npm pack -w packages/scroll-area -w packages/react-scroll-area
+npm install @coreui/react-scroll-area @coreui/scroll-area
 ```
 
-In an application next to the `coreui-scroll-area` directory, install both archives.
-
-```sh
-npm install ../coreui-scroll-area/coreui-scroll-area-0.0.0.tgz ../coreui-scroll-area/coreui-react-scroll-area-0.0.0.tgz
-```
+Keep both packages in the same version.
 
 The adapter supports React 18 and 19. Load the shared stylesheet once in your application entry point.
 
