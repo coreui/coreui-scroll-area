@@ -20,7 +20,7 @@ export function isDelay(value: unknown): value is number {
   return isThreshold(value) && value <= 2147483647
 }
 
-export type ResolvedOptions = Required<Omit<ScrollAreaOptions, 'autoHide'>>
+export type ResolvedOptions = Required<ScrollAreaOptions>
 
 export function validLimits(min: number, max: number): boolean {
   return isThreshold(min) && isThreshold(max) && (max === 0 || min <= max)
@@ -38,7 +38,6 @@ function flag(value: string | undefined, name: string): boolean {
 
 export function readOptions(data: DOMStringMap, options: ScrollAreaOptions): ResolvedOptions {
   const {
-    autoHide = flag(data.coreuiAutoHide, 'data-coreui-auto-hide'),
     autoHideDelay = numeric(data.coreuiAutoHideDelay, 600),
     maxThumbSize = numeric(data.coreuiMaxThumbSize, 0),
     minThumbSize = numeric(data.coreuiMinThumbSize, 24),
@@ -47,15 +46,13 @@ export function readOptions(data: DOMStringMap, options: ScrollAreaOptions): Res
     scrollbarGutter = data.coreuiScrollbarGutter ?? 'overlay',
     thumbDrag = flag(data.coreuiThumbDrag, 'data-coreui-thumb-drag'),
     trackClick = flag(data.coreuiTrackClick, 'data-coreui-track-click'),
-    visibility = (options.autoHide === undefined ? data.coreuiVisibility : undefined) ??
-      (autoHide ? 'hover' : 'auto'),
+    visibility = data.coreuiVisibility ?? 'hover',
   } = options
   if (!isVisibility(visibility)) throw new TypeError('visibility must be hover, scroll, auto or always')
   if (!isDelay(autoHideDelay)) throw new TypeError('autoHideDelay must be between 0 and 2147483647 ms')
   if (!isThreshold(overflowEdgeThreshold))
     throw new TypeError('overflowEdgeThreshold must be a non-negative finite number')
   if (!isGutter(scrollbarGutter)) throw new TypeError('scrollbarGutter must be overlay or stable')
-  if (typeof autoHide !== 'boolean') throw new TypeError('autoHide must be a boolean')
   if (!isOrientation(orientation))
     throw new TypeError('orientation must be vertical, horizontal or both')
   if (!validLimits(minThumbSize, maxThumbSize))

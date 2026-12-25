@@ -4,10 +4,9 @@ import ts from 'typescript'
 const descriptions = {
   ariaLabel: 'Accessible name for the viewport.',
   ariaLabelledby: 'IDs of the elements that name the viewport. Takes precedence over a direct label.',
-  autoHide: 'Use hover for true and auto for false when visibility is omitted.',
   autoHideDelay:
     'Delay in milliseconds before hover or scroll tracks start fading out. Accepts values from 0 to 2147483647.',
-  visibility: 'Choose hover, scroll, auto or always. An explicit mode overrides autoHide.',
+  visibility: 'Choose hover, scroll, auto or always.',
   edgeLeft:
     'Fires when the distance from an edge exceeds the threshold. Receives top, bottom, start or end.',
   edgeReached:
@@ -37,8 +36,6 @@ const descriptions = {
     'Apply the minimum and maximum lengths together in pixels. Zero disables the maximum.',
   setMinThumbSize: 'Change the minimum thumb length in pixels.',
   setMaxThumbSize: 'Change the maximum thumb length in pixels. Zero removes the limit.',
-  enableAutoHide: 'Switch to hover visibility.',
-  disableAutoHide: 'Switch to auto visibility.',
   enableThumbDrag: 'Allow dragging the thumb.',
   disableThumbDrag: 'Stop dragging and ignore thumb presses.',
   enableTrackClick: 'Allow clicks on the track to scroll one page.',
@@ -94,7 +91,6 @@ for (const framework of ['react', 'vue', 'angular']) {
     if (option) {
       prop.type = option.type
       if (prop.default != null) prop.default = String(prop.default)
-      if (prop.name === 'visibility') prop.default = 'hover'
       if (framework === 'react') option.default = prop.default
     }
   }

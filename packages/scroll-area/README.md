@@ -31,7 +31,7 @@ import { ScrollArea } from '@coreui/scroll-area'
 import '@coreui/scroll-area/styles.css'
 
 const root = document.querySelector<HTMLElement>('#updates')!
-const area = new ScrollArea(root, { autoHide: false })
+const area = new ScrollArea(root, { visibility: 'auto' })
 area.viewport.scrollTo({ top: 0 })
 ```
 
@@ -54,7 +54,6 @@ The script initializes elements marked with `data-coreui-scroll-area` once the d
 | --- | --- | --- | --- |
 | `visibility` | `data-coreui-visibility` | `hover` | `hover`, `scroll`, `auto` or `always` |
 | `autoHideDelay` | `data-coreui-auto-hide-delay` | `600` | 0 to 2147483647 ms |
-| `autoHide` | `data-coreui-auto-hide` | `true` | `true` or `false` |
 | `minThumbSize` | `data-coreui-min-thumb-size` | `24` | Non-negative pixels, capped at half the track |
 | `maxThumbSize` | `data-coreui-max-thumb-size` | `0` | Zero for no limit, otherwise at least the minimum |
 | `thumbDrag` | `data-coreui-thumb-drag` | `true` | Allow dragging the thumb |
@@ -63,11 +62,11 @@ The script initializes elements marked with `data-coreui-scroll-area` once the d
 | `overflowEdgeThreshold` | `data-coreui-overflow-edge-threshold` | `0` | Finite non-negative number of pixels |
 | `scrollbarGutter` | `data-coreui-scrollbar-gutter` | `'overlay'` | `'overlay'` or `'stable'` |
 
-JavaScript options take precedence over attributes. The default `hover` mode shows tracks on hover, focus, scroll and drag. Use `scroll` for scrolling and dragging alone. Both wait for `autoHideDelay` before fading out. Use `auto` to show tracks on overflowing axes and `always` to keep an inactive thumb on axes without overflow. If you omit `visibility`, `autoHide` maps true to `hover` and false to `auto`. A single-axis layout hides overflow on the other axis, so ensure all content fits in that dimension.
+JavaScript options take precedence over attributes. The default `hover` mode shows tracks on hover, focus, scroll and drag. Use `scroll` for scrolling and dragging alone. Both wait for `autoHideDelay` before fading out. Use `auto` to show tracks on overflowing axes and `always` to keep an inactive thumb on axes without overflow. A single-axis layout hides overflow on the other axis, so ensure all content fits in that dimension.
 
 ## API
 
-- `new ScrollArea(root, options?)` creates an instance. A duplicate instance, an invalid orientation or auto-hide value, or a missing wrapper throws a `TypeError`.
+- `new ScrollArea(root, options?)` creates an instance. A duplicate instance, an invalid option, or a missing wrapper throws a `TypeError`.
 - `ScrollArea.getOrCreateInstance(root, options?)` returns the existing instance or creates one. Options apply only on creation.
 - `area.viewport` is the scrolling element. Use its native `scroll` event, `scrollTop`, `scrollLeft`, `scrollBy()` and `scrollTo()`.
 - `area.update()` measures synchronously. The area watches size changes, edits to text and children, and direction changes through `dir` on the viewport or its ancestors. Call it after external CSS changes the scroll range without a resize or DOM mutation.
@@ -77,7 +76,7 @@ JavaScript options take precedence over attributes. The default `hover` mode sho
 
 ### Live changes
 
-Use `setOrientation()`, `setScrollbarGutter()`, `setOverflowEdgeThreshold()`, `setVisibility()` and `setAutoHideDelay()` on the existing instance. The legacy shortcuts `enableAutoHide()` and `disableAutoHide()` select hover and auto. Use `setMinThumbSize()` or `setMaxThumbSize()` for a single limit and `setThumbSizeLimits(min, max)` to change both at once.
+Use `setOrientation()`, `setScrollbarGutter()`, `setOverflowEdgeThreshold()`, `setVisibility()` and `setAutoHideDelay()` on the existing instance. Use `setMinThumbSize()` or `setMaxThumbSize()` for a single limit and `setThumbSizeLimits(min, max)` to change both at once.
 
 ```js
 area.setThumbSizeLimits(20, 72)

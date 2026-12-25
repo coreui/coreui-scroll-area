@@ -45,7 +45,7 @@ for (const name of engines) {
 
       await t.test('ESM leaves initialization to the caller, including nested areas', async () => {
         const area = (id, child) => `<div id="${id}" class="scroll-area" data-coreui-scroll-area
-            data-coreui-auto-hide="false" style="height:100px;width:200px">
+            data-coreui-visibility="auto" style="height:100px;width:200px">
           <div class="scroll-area-viewport"><div class="scroll-area-content" style="height:400px">${child}</div></div>
         </div>`
         const html = `<!doctype html><link rel="stylesheet" href="/styles.css">${area('outer', area('inner', 'text'))}`
@@ -64,7 +64,7 @@ for (const name of engines) {
           const { ScrollArea } = await import('/index.js')
           const initial = document.querySelectorAll('.scroll-area-scrollbar').length
           const outer = new ScrollArea(document.querySelector('#outer'))
-          const inner = new ScrollArea(document.querySelector('#inner'), { autoHide: true })
+          const inner = new ScrollArea(document.querySelector('#inner'), { visibility: 'hover' })
           const hidden = !document.querySelector('#inner').hasAttribute('data-scroll-visible')
           inner.viewport.scrollTop = 90
           outer.dispose()
@@ -110,7 +110,6 @@ for (const name of engines) {
             fresh.append(menu.firstElementChild.cloneNode(true))
             return [
               [menu, {}],
-              [fresh, { autoHide: 1 }],
               [fresh, { minThumbSize: -1 }],
               [fresh, { maxThumbSize: NaN }],
               [fresh, { minThumbSize: 50, maxThumbSize: 30 }],
@@ -138,7 +137,7 @@ for (const name of engines) {
               }
             })
           })
-          assert.deepEqual(results, Array(19).fill(true))
+          assert.deepEqual(results, Array(18).fill(true))
         },
       )
 
@@ -174,7 +173,7 @@ for (const name of engines) {
             root.style.cssText = 'width:280px;height:110px;--cui-scroll-area-fade-duration:400ms'
             root.firstElementChild.innerHTML =
               '<div class="scroll-area-content"><table style="width:auto;min-width:0"><tbody><tr><td style="white-space:nowrap">Order 7</td></tr></tbody></table></div>'
-            new window.coreui.ScrollArea(root, { autoHide: false })
+            new window.coreui.ScrollArea(root, { visibility: 'auto' })
             window.cell = root.querySelector('td')
             window.content = root.querySelector('.scroll-area-content')
             window.track = root.querySelector('[data-orientation="horizontal"]')
@@ -311,7 +310,7 @@ for (const name of engines) {
           document.body.append(parent)
           new window.coreui.ScrollArea(parent.firstElementChild, {
             orientation: 'vertical',
-            autoHide: false,
+            visibility: 'auto',
           })
         })
         await page.waitForSelector('#language [data-overflow-y]')
@@ -509,6 +508,19 @@ for (const name of engines) {
           assert.deepEqual(position, [80, 0])
         })
 
+      await run('uses hover without a visibility option or attribute', async () => {
+        assert.equal(
+          await page.locator('#menu').evaluate((root) => {
+            const Class = window.coreui.ScrollArea
+            Class.getOrCreateInstance(root).dispose()
+            delete root.dataset.coreuiVisibility
+            new Class(root)
+            return root.dataset.scrollbarVisibility
+          }),
+          'hover',
+        )
+      })
+
       await run('scroll visibility ignores hover and focus and uses the HTML delay', async () => {
         const menu = page.locator('#menu')
         await menu.evaluate((root) => {
@@ -529,7 +541,7 @@ for (const name of engines) {
           await menu.evaluate((root) => {
             const Class = window.coreui.ScrollArea
             Class.getOrCreateInstance(root).dispose()
-            const area = new Class(root, { autoHide: false, autoHideDelay: 0 })
+            const area = new Class(root, { autoHideDelay: 0, visibility: 'auto' })
             const mode = root.dataset.scrollbarVisibility
             area.dispose()
             return [mode, root.hasAttribute('data-scrollbar-visibility'), root.dataset.coreuiVisibility]
@@ -546,7 +558,7 @@ for (const name of engines) {
               const Class = window.coreui.ScrollArea
               Class.getOrCreateInstance(root).dispose()
               root.querySelector('ul').replaceChildren()
-              const area = new Class(root, { visibility: 'always', autoHide: true })
+              const area = new Class(root, { visibility: 'always' })
               const track = root.querySelector('.scroll-area-scrollbar')
               const thumb = track.firstElementChild
               const result = [
@@ -874,9 +886,9 @@ for (const name of engines) {
             area.setScrollbarGutter('stable')
             area.setOrientation('both')
             area.setOrientation('vertical')
-            area.enableAutoHide()
+            area.setVisibility('hover')
             const hover = root.dataset.scrollbarVisibility
-            area.disableAutoHide()
+            area.setVisibility('auto')
             return [
               near,
               changes,
@@ -957,7 +969,7 @@ for (const name of engines) {
         await page.waitForSelector('#menu:not([data-scroll-visible])')
         await page.locator('#menu').hover()
         assert.equal(await page.locator('#menu[data-scroll-visible]').count(), 0)
-        await page.evaluate(() => area.enableAutoHide())
+        await page.evaluate(() => area.setVisibility('hover'))
         await page.waitForSelector('#menu[data-scroll-visible]')
         await page.mouse.move(1, 1)
         await page.waitForSelector('#menu:not([data-scroll-visible])')
@@ -1086,7 +1098,7 @@ for (const name of engines) {
             root.children.length === 1 &&
             !root.hasAttribute('data-dragging') &&
             !root.hasAttribute('data-scroll-area')
-          const next = new Class(root, { orientation: 'horizontal', autoHide: false })
+          const next = new Class(root, { orientation: 'horizontal', visibility: 'auto' })
           return [
             clean,
             next !== area,

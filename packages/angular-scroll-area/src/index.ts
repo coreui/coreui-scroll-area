@@ -44,7 +44,6 @@ export type { ScrollAreaEdge }
 export class ScrollAreaComponent implements ScrollAreaHandle {
   readonly ariaLabel = input<string>()
   readonly ariaLabelledby = input<string>()
-  readonly autoHide = input(true, { transform: booleanAttribute })
   readonly autoHideDelay = input(600)
   readonly maxThumbSize = input(0)
   readonly minThumbSize = input(24)
@@ -53,7 +52,7 @@ export class ScrollAreaComponent implements ScrollAreaHandle {
   readonly scrollbarGutter = input<NonNullable<ScrollAreaOptions['scrollbarGutter']>>('overlay')
   readonly thumbDrag = input(true, { transform: booleanAttribute })
   readonly trackClick = input(true, { transform: booleanAttribute })
-  readonly visibility = input<NonNullable<ScrollAreaOptions['visibility']>>()
+  readonly visibility = input<NonNullable<ScrollAreaOptions['visibility']>>('hover')
   readonly edgeLeft = output<ScrollAreaEdge>()
   readonly edgeReached = output<ScrollAreaEdge>()
   readonly viewportScroll = output<Event>()
@@ -86,7 +85,6 @@ export class ScrollAreaComponent implements ScrollAreaHandle {
       this.area = mountScrollArea(
         this.root.nativeElement,
         {
-          autoHide: this.autoHide(),
           autoHideDelay: this.autoHideDelay(),
           maxThumbSize: this.maxThumbSize(),
           minThumbSize: this.minThumbSize(),

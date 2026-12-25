@@ -8,7 +8,7 @@ import '@coreui/scroll-area/styles.css'
     class="border rounded"
     orientation="vertical"
     style="height: 12rem"
-    :auto-hide="false"
+    visibility="auto"
   >
     <ul class="list-group list-group-flush">
       <li class="list-group-item">Design brief.pdf</li>

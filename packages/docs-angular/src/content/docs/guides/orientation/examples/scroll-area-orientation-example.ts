@@ -7,7 +7,7 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
     ariaLabel="Quarterly sales"
     class="border rounded"
     style="height: 10rem"
-    [autoHide]="false"
+    visibility="auto"
     orientation="both"
     ><table class="table mb-0" style="min-width: 62rem">
       <thead>

@@ -7,7 +7,7 @@ export function ScrollAreaIntroductionExample() {
       ariaLabel="Project files"
       className="border rounded"
       orientation="vertical"
-      autoHide={false}
+      visibility="auto"
       style={{ height: '12rem' }}
     >
       <ul className="list-group list-group-flush">

@@ -2,12 +2,6 @@
   "name": "ScrollAreaOptions",
   "props": [
     {
-      "name": "autoHide",
-      "type": "boolean",
-      "description": "Use hover for true and auto for false when visibility is omitted.",
-      "default": "true"
-    },
-    {
       "name": "autoHideDelay",
       "type": "number",
       "description": "Delay in milliseconds before hover or scroll tracks start fading out. Accepts values from 0 to 2147483647.",
@@ -58,7 +52,7 @@
     {
       "name": "visibility",
       "type": "'hover' | 'scroll' | 'auto' | 'always'",
-      "description": "Choose hover, scroll, auto or always. An explicit mode overrides autoHide.",
+      "description": "Choose hover, scroll, auto or always.",
       "default": "hover"
     }
   ]

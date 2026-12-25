@@ -13,7 +13,6 @@ import { type EdgeChange, Scrollbar } from './scrollbar.js'
 export type ScrollAreaEdge = 'top' | 'bottom' | 'start' | 'end'
 
 export interface ScrollAreaOptions {
-  autoHide?: boolean
   autoHideDelay?: number
   maxThumbSize?: number
   minThumbSize?: number
@@ -219,14 +218,6 @@ export class ScrollArea {
     if (this.#events.signal.aborted || this.#options.autoHideDelay === value) return
     this.#options.autoHideDelay = value
     if (this.#root.hasAttribute('data-scroll-visible')) this.#activity()
-  }
-
-  enableAutoHide(): void {
-    this.setVisibility('hover')
-  }
-
-  disableAutoHide(): void {
-    this.setVisibility('auto')
   }
 
   enableThumbDrag(): void {

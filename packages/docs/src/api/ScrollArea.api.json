@@ -67,16 +67,6 @@
       "description": "Change the delay before tracks start fading out, in milliseconds."
     },
     {
-      "name": "enableAutoHide",
-      "type": "() => void",
-      "description": "Switch to hover visibility."
-    },
-    {
-      "name": "disableAutoHide",
-      "type": "() => void",
-      "description": "Switch to auto visibility."
-    },
-    {
       "name": "enableThumbDrag",
       "type": "() => void",
       "description": "Allow dragging the thumb."
