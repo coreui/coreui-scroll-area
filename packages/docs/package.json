@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@astrojs/mdx": "8.2.0",
-    "@coreui/astro-docs": "0.1.22",
+    "@coreui/astro-docs": "0.1.23",
     "@coreui/coreui": "5.10.0",
     "@coreui/scroll-area": "0.1.0",
     "astro": "7.5.2",
