@@ -6,7 +6,6 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
 class App {
   options = signal({
     ariaLabel: 'Activity',
-    autoHide: true,
     autoHideDelay: 600,
     maxThumbSize: 0,
     minThumbSize: 24,
@@ -15,6 +14,7 @@ class App {
     orientation: 'both',
     overflowEdgeThreshold: 0,
     scrollbarGutter: 'overlay',
+    visibility: 'hover',
   })
   recordEdge(name, edge) {
     window.edges.push(name + ':' + edge)
@@ -30,7 +30,7 @@ Component({
   imports: [ScrollAreaComponent],
   template: `<c-scroll-area class="panel" style="height:120px"
     [ariaLabel]="options().ariaLabel" [ariaLabelledby]="options().ariaLabelledby"
-    [orientation]="options().orientation" [autoHide]="options().autoHide"
+    [orientation]="options().orientation"
     [overflowEdgeThreshold]="options().overflowEdgeThreshold" [scrollbarGutter]="options().scrollbarGutter"
     [minThumbSize]="options().minThumbSize" [maxThumbSize]="options().maxThumbSize"
     [thumbDrag]="options().thumbDrag" [trackClick]="options().trackClick"
@@ -43,7 +43,7 @@ export function view(context, providers = []) {
   return bootstrapApplication(App, { providers: [provideClientHydration(), ...providers] }, context)
 }
 
-export async function countScrollChecks() {
+export async function mountDefaults() {
   class Parent {
     checks = 0
     ngDoCheck() {
@@ -63,7 +63,10 @@ export async function countScrollChecks() {
     const before = parent.checks
     document.querySelector('.scroll-area-viewport').dispatchEvent(new Event('scroll'))
     await app.whenStable()
-    return parent.checks - before
+    return {
+      checks: parent.checks - before,
+      visibility: document.querySelector('.scroll-area').dataset.scrollbarVisibility,
+    }
   } finally {
     app.destroy()
   }

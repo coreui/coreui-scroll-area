@@ -22,7 +22,6 @@ export const CScrollArea = defineComponent({
   props: {
     ariaLabel: String,
     ariaLabelledby: String,
-    autoHide: { type: Boolean, default: true },
     autoHideDelay: { type: Number, default: 600 },
     maxThumbSize: { type: Number, default: 0 },
     minThumbSize: { type: Number, default: 24 },
@@ -37,7 +36,10 @@ export const CScrollArea = defineComponent({
     },
     thumbDrag: { type: Boolean, default: true },
     trackClick: { type: Boolean, default: true },
-    visibility: String as PropType<NonNullable<ScrollAreaOptions['visibility']>>,
+    visibility: {
+      type: String as PropType<NonNullable<ScrollAreaOptions['visibility']>>,
+      default: 'hover',
+    },
   },
   emits: {
     edgeLeft: (_edge: ScrollAreaEdge) => true,
@@ -54,7 +56,6 @@ export const CScrollArea = defineComponent({
     onMounted(() => {
       watch(
         () => ({
-          autoHide: props.autoHide,
           autoHideDelay: props.autoHideDelay,
           maxThumbSize: props.maxThumbSize,
           minThumbSize: props.minThumbSize,

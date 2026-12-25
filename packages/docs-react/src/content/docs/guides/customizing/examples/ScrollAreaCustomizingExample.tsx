@@ -6,7 +6,7 @@ export function ScrollAreaCustomizingExample() {
     <CScrollArea
       ariaLabel="Activity"
       className="border rounded themed-area"
-      autoHide={false}
+      visibility="auto"
       orientation="vertical"
       overflowEdgeThreshold={8}
       scrollbarGutter="stable"

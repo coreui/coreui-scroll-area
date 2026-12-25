@@ -93,6 +93,7 @@ for (const name of engines) {
                   item.isConnected &&
                   root.clientHeight === 120 &&
                   root.hasAttribute('data-overflow-x') &&
+                  root.dataset.scrollbarVisibility === 'hover' &&
                   !root.hasAttribute('data-scroll-visible') &&
                   !root.hasAttribute('aria-label'),
               ),
@@ -111,7 +112,11 @@ for (const name of engines) {
           await t.test('keeps focus and position when options and names change', async () => {
             await page.evaluate(async () => {
               viewport.focus()
-              await app.change({ orientation: 'vertical', autoHide: false, ariaLabelledby: 'heading' })
+              await app.change({
+                orientation: 'vertical',
+                visibility: 'auto',
+                ariaLabelledby: 'heading',
+              })
             })
             assert.equal(await tracks.count(), 1)
             assert.equal(await tracks.getAttribute('data-orientation'), 'vertical')
@@ -135,7 +140,7 @@ for (const name of engines) {
             await page.waitForFunction(() => !root.hasAttribute('data-scrolling'))
             await page.waitForTimeout(650)
             assert.equal(await page.evaluate(() => root.hasAttribute('data-scroll-visible')), true)
-            await page.evaluate(() => app.change({ autoHide: true }))
+            await page.evaluate(() => app.change({ visibility: 'hover' }))
             await page.waitForFunction(() => !root.hasAttribute('data-scroll-visible'))
           })
 
@@ -308,13 +313,16 @@ for (const name of engines) {
             )
           })
           if (framework === 'angular') {
-            await t.test('skips change detection when no one listens to viewportScroll', async () => {
-              await page.goto('https://scroll-area.test/', { timeout: 6000 })
-              assert.equal(
-                await page.evaluate(async () => (await import('/app.js')).countScrollChecks()),
-                0,
-              )
-            })
+            await t.test(
+              'uses hover by default and skips change detection without a viewportScroll listener',
+              async () => {
+                await page.goto('https://scroll-area.test/', { timeout: 6000 })
+                assert.deepEqual(
+                  await page.evaluate(async () => (await import('/app.js')).mountDefaults()),
+                  { checks: 0, visibility: 'hover' },
+                )
+              },
+            )
           }
           assert.deepEqual(errors, [])
         })

@@ -6,7 +6,7 @@ export function ScrollAreaHorizontalExample() {
     <CScrollArea
       ariaLabel="Months"
       className="border rounded"
-      autoHide={false}
+      visibility="auto"
       orientation="horizontal"
       style={{ height: '5rem' }}
     >

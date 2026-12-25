@@ -7,7 +7,7 @@ import '@coreui/scroll-area/styles.css'
     aria-label="Activity"
     class="border rounded themed-area"
     style="height: 9rem"
-    :auto-hide="false"
+    visibility="auto"
     orientation="vertical"
     :overflow-edge-threshold="8"
     scrollbar-gutter="stable"

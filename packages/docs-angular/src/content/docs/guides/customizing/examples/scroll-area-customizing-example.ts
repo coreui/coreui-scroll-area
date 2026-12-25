@@ -7,7 +7,7 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
     ariaLabel="Activity"
     class="border rounded themed-area"
     style="height: 9rem"
-    [autoHide]="false"
+    visibility="auto"
     orientation="vertical"
     [overflowEdgeThreshold]="8"
     scrollbarGutter="stable"

@@ -7,7 +7,7 @@ import '@coreui/scroll-area/styles.css'
     aria-label="Quarterly sales"
     class="border rounded"
     style="height: 10rem"
-    :auto-hide="false"
+    visibility="auto"
     orientation="both"
     ><table class="table mb-0" style="min-width: 62rem">
       <thead>

@@ -7,7 +7,7 @@ import '@coreui/scroll-area/styles.css'
     aria-label="Months"
     class="border rounded"
     style="height: 5rem"
-    :auto-hide="false"
+    visibility="auto"
     orientation="horizontal"
     ><div class="d-flex gap-2 p-2" style="width: max-content">
       <span class="border rounded px-4 py-2">January</span

@@ -8,7 +8,7 @@ import { ScrollAreaComponent } from '@coreui/angular-scroll-area'
     class="border rounded"
     dir="rtl"
     style="height: 9rem"
-    [autoHide]="false"
+    visibility="auto"
     orientation="vertical"
     ><ol class="mb-0 p-4" lang="ar" style="line-height: 2rem">
       <li>إنشاء مسودة</li>

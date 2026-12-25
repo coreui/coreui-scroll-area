@@ -37,7 +37,6 @@ export const CScrollArea = forwardRef<ScrollAreaHandle, CScrollAreaProps>(
       'aria-labelledby': labelledby,
       ariaLabel = label,
       ariaLabelledby = labelledby,
-      autoHide = true,
       autoHideDelay = 600,
       children,
       className,
@@ -51,7 +50,7 @@ export const CScrollArea = forwardRef<ScrollAreaHandle, CScrollAreaProps>(
       scrollbarGutter = 'overlay',
       thumbDrag = true,
       trackClick = true,
-      visibility,
+      visibility = 'hover',
       ...attrs
     },
     ref,
@@ -63,7 +62,6 @@ export const CScrollArea = forwardRef<ScrollAreaHandle, CScrollAreaProps>(
       area.current = mountScrollArea(
         root.current!,
         {
-          autoHide,
           autoHideDelay,
           maxThumbSize,
           minThumbSize,
@@ -77,7 +75,6 @@ export const CScrollArea = forwardRef<ScrollAreaHandle, CScrollAreaProps>(
         area.current,
       )
     }, [
-      autoHide,
       autoHideDelay,
       maxThumbSize,
       minThumbSize,

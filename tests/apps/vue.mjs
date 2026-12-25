@@ -12,7 +12,6 @@ export function view() {
         {
           'aria-label': props.ariaLabel,
           'aria-labelledby': props.ariaLabelledby,
-          autoHide: props.autoHide,
           autoHideDelay: props.autoHideDelay,
           maxThumbSize: props.maxThumbSize,
           minThumbSize: props.minThumbSize,

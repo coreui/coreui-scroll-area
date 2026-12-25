@@ -2,6 +2,10 @@
 
 CoreUI Scroll Area keeps the browser in charge of scrolling and draws draggable tracks over a native viewport. It works without the rest of CoreUI.
 
+```sh
+npm install @coreui/scroll-area
+```
+
 ## Markup
 
 Give the root a constrained height or a bounded flex or grid slot. Inside it, use one direct viewport and one direct content element. The library adds tracks alongside the viewport and leaves the content in place.
@@ -27,7 +31,7 @@ import { ScrollArea } from '@coreui/scroll-area'
 import '@coreui/scroll-area/styles.css'
 
 const root = document.querySelector<HTMLElement>('#updates')!
-const area = new ScrollArea(root, { autoHide: false })
+const area = new ScrollArea(root, { visibility: 'auto' })
 area.viewport.scrollTo({ top: 0 })
 ```
 
@@ -35,11 +39,11 @@ Importing the module does not scan the document. Create instances after mounting
 
 ## Standalone HTML
 
-Copy the stylesheet and browser bundle from `dist/` to your public assets. Load the stylesheet before the script.
+Load the stylesheet before the script. Replace `VERSION` with the release you use, or serve both files from `dist/` yourself.
 
 ```html
-<link rel="stylesheet" href="/assets/styles.css">
-<script defer src="/assets/coreui-scroll-area.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@VERSION/dist/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@VERSION/dist/coreui-scroll-area.min.js"></script>
 ```
 
 The script initializes elements marked with `data-coreui-scroll-area` once the document is ready. For roots added later use `window.coreui.ScrollArea.getOrCreateInstance(root)`. Choose one entry point per page.
@@ -50,7 +54,6 @@ The script initializes elements marked with `data-coreui-scroll-area` once the d
 | --- | --- | --- | --- |
 | `visibility` | `data-coreui-visibility` | `hover` | `hover`, `scroll`, `auto` or `always` |
 | `autoHideDelay` | `data-coreui-auto-hide-delay` | `600` | 0 to 2147483647 ms |
-| `autoHide` | `data-coreui-auto-hide` | `true` | `true` or `false` |
 | `minThumbSize` | `data-coreui-min-thumb-size` | `24` | Non-negative pixels, capped at half the track |
 | `maxThumbSize` | `data-coreui-max-thumb-size` | `0` | Zero for no limit, otherwise at least the minimum |
 | `thumbDrag` | `data-coreui-thumb-drag` | `true` | Allow dragging the thumb |
@@ -59,11 +62,11 @@ The script initializes elements marked with `data-coreui-scroll-area` once the d
 | `overflowEdgeThreshold` | `data-coreui-overflow-edge-threshold` | `0` | Finite non-negative number of pixels |
 | `scrollbarGutter` | `data-coreui-scrollbar-gutter` | `'overlay'` | `'overlay'` or `'stable'` |
 
-JavaScript options take precedence over attributes. The default `hover` mode shows tracks on hover, focus, scroll and drag. Use `scroll` for scrolling and dragging alone. Both wait for `autoHideDelay` before fading out. Use `auto` to show tracks on overflowing axes and `always` to keep an inactive thumb on axes without overflow. If you omit `visibility`, `autoHide` maps true to `hover` and false to `auto`. A single-axis layout hides overflow on the other axis, so ensure all content fits in that dimension.
+JavaScript options take precedence over attributes. The default `hover` mode shows tracks on hover, focus, scroll and drag. Use `scroll` for scrolling and dragging alone. Both wait for `autoHideDelay` before fading out. Use `auto` to show tracks on overflowing axes and `always` to keep an inactive thumb on axes without overflow. A single-axis layout hides overflow on the other axis, so ensure all content fits in that dimension.
 
 ## API
 
-- `new ScrollArea(root, options?)` creates an instance. A duplicate instance, an invalid orientation or auto-hide value, or a missing wrapper throws a `TypeError`.
+- `new ScrollArea(root, options?)` creates an instance. A duplicate instance, an invalid option, or a missing wrapper throws a `TypeError`.
 - `ScrollArea.getOrCreateInstance(root, options?)` returns the existing instance or creates one. Options apply only on creation.
 - `area.viewport` is the scrolling element. Use its native `scroll` event, `scrollTop`, `scrollLeft`, `scrollBy()` and `scrollTo()`.
 - `area.update()` measures synchronously. The area watches size changes, edits to text and children, and direction changes through `dir` on the viewport or its ancestors. Call it after external CSS changes the scroll range without a resize or DOM mutation.
@@ -73,7 +76,7 @@ JavaScript options take precedence over attributes. The default `hover` mode sho
 
 ### Live changes
 
-Use `setOrientation()`, `setScrollbarGutter()`, `setOverflowEdgeThreshold()`, `setVisibility()` and `setAutoHideDelay()` on the existing instance. The legacy shortcuts `enableAutoHide()` and `disableAutoHide()` select hover and auto. Use `setMinThumbSize()` or `setMaxThumbSize()` for a single limit and `setThumbSizeLimits(min, max)` to change both at once.
+Use `setOrientation()`, `setScrollbarGutter()`, `setOverflowEdgeThreshold()`, `setVisibility()` and `setAutoHideDelay()` on the existing instance. Use `setMinThumbSize()` or `setMaxThumbSize()` for a single limit and `setThumbSizeLimits(min, max)` to change both at once.
 
 ```js
 area.setThumbSizeLimits(20, 72)

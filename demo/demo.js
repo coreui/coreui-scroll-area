@@ -44,8 +44,7 @@ const areas = document.querySelectorAll('.scroll-area')
 document.querySelector('#hide').addEventListener('change', (event) => {
   for (const root of areas) {
     const area = window.coreui.ScrollArea.getOrCreateInstance(root)
-    if (event.target.checked) area.enableAutoHide()
-    else area.disableAutoHide()
+    area.setVisibility(event.target.checked ? 'hover' : 'auto')
   }
 })
 document.querySelector('#rtl').addEventListener('change', (event) => {

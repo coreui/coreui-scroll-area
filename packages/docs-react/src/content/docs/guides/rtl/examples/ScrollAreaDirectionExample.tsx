@@ -7,7 +7,7 @@ export function ScrollAreaDirectionExample() {
       ariaLabel="آخر النشاطات"
       className="border rounded"
       dir="rtl"
-      autoHide={false}
+      visibility="auto"
       orientation="vertical"
       style={{ height: '9rem' }}
     >

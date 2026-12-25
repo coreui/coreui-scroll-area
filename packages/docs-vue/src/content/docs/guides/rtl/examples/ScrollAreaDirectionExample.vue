@@ -8,7 +8,7 @@ import '@coreui/scroll-area/styles.css'
     class="border rounded"
     dir="rtl"
     style="height: 9rem"
-    :auto-hide="false"
+    visibility="auto"
     orientation="vertical"
     ><ol class="mb-0 p-4" lang="ar" style="line-height: 2rem">
       <li>إنشاء مسودة</li>

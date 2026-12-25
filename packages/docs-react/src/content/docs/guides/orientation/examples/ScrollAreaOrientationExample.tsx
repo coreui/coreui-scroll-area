@@ -6,7 +6,7 @@ export function ScrollAreaOrientationExample() {
     <CScrollArea
       ariaLabel="Quarterly sales"
       className="border rounded"
-      autoHide={false}
+      visibility="auto"
       orientation="both"
       style={{ height: '10rem' }}
     >

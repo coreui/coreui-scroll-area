@@ -14,6 +14,7 @@
     "docs:preview": "node scripts/docs-preview.mjs",
     "docs:test": "npm run docs:build && node scripts/docs-test.mjs",
     "lint": "npm run build && ngc -p tests/types/tsconfig.json --noEmit && prettier --check .",
+    "release:publish": "npm publish --workspace @coreui/scroll-area && npm publish --workspace @coreui/react-scroll-area && npm publish --workspace @coreui/vue-scroll-area && npm publish --workspace @coreui/angular-scroll-area",
     "test": "npm run build && node --test --test-concurrency=1 packages/scroll-area/tests/*.test.mjs tests/*.test.mjs"
   },
   "devDependencies": {
