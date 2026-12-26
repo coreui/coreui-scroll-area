@@ -6,7 +6,7 @@ import { defineConfig } from 'astro/config'
 const api = fileURLToPath(new URL('src/api', import.meta.url))
 
 export default defineConfig({
-  integrations: [...coreuiDocs(), mdx()],
+  integrations: [...coreuiDocs({ config: '../scroll-area/package.json' }), mdx()],
   vite: {
     resolve: {
       alias: {

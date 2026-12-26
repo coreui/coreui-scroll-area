@@ -26,11 +26,11 @@ Importing the module does not scan the document. Create an instance after the ma
 
 ## Standalone HTML
 
-For a page without a bundler, load the stylesheet and the script from a CDN. Replace `VERSION` with the release you use. To host them yourself, copy `styles.css` and `coreui-scroll-area.min.js` from `node_modules/@coreui/scroll-area/dist/`.
+For a page without a bundler, load the stylesheet and the script from a CDN. To host them yourself, copy `styles.css` and `coreui-scroll-area.min.js` from `node_modules/@coreui/scroll-area/dist/`.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@VERSION/dist/styles.css">
-<script defer src="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@VERSION/dist/coreui-scroll-area.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@[[config:version]]/dist/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@[[config:version]]/dist/coreui-scroll-area.min.js"></script>
 
 <div class="scroll-area" data-coreui-scroll-area data-coreui-orientation="vertical"
      style="height: 8rem">
