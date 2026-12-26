@@ -1,6 +1,6 @@
 # CoreUI Scroll Area
 
-Native scrolling with customizable overlay scrollbars. The React, Vue and Angular components share the vanilla implementation and stylesheet. Each package includes TypeScript declarations.
+Native scrolling with customizable overlay scrollbars. The React, Vue and Angular components share the vanilla implementation and stylesheet. Each package includes TypeScript declarations. It works without the rest of CoreUI.
 
 ```sh
 npm install @coreui/scroll-area
@@ -10,11 +10,47 @@ Add the adapter for your framework in the same version, for example `npm install
 
 ## Documentation
 
-Run `npm ci` and `npm run docs:build` to build the packages, generate the API tables and build the four Astro sites. Each site uses `@coreui/astro-docs` and lives in its own workspace.
+| Edition | Documentation |
+| --- | --- |
+| JavaScript | <https://coreui.io/scroll-area/docs/getting-started/introduction/> |
+| React | <https://coreui.io/scroll-area/react/docs/getting-started/introduction/> |
+| Vue | <https://coreui.io/scroll-area/vue/docs/getting-started/introduction/> |
+| Angular | <https://coreui.io/scroll-area/angular/docs/getting-started/introduction/> |
 
-Run `npm run docs:dev` for JavaScript or `npm run dev -w packages/docs-react` for React. Use the same command with `packages/docs-vue` or `packages/docs-angular` for those frameworks. For the built sites, run `npm run docs:preview` and open [JavaScript](http://localhost:4173/scroll-area/docs/), [React](http://localhost:4173/scroll-area/react/docs/), [Vue](http://localhost:4173/scroll-area/vue/docs/) or [Angular](http://localhost:4173/scroll-area/angular/docs/).
+## Usage
 
-Run `npm run docs:test` with the Playwright browsers installed to exercise the built pages and examples. The Angular docs compile a full copy of the adapter for Astro. The library package keeps its partial compilation for Angular applications.
+```html
+<div class="scroll-area" style="height: 16rem" data-coreui-scroll-area data-coreui-orientation="vertical">
+  <div class="scroll-area-viewport" role="group" aria-label="Recent updates" tabindex="0">
+    <ul class="scroll-area-content">
+      <li>First update</li>
+      <li>Second update</li>
+    </ul>
+  </div>
+</div>
+```
+
+```js
+import { ScrollArea } from '@coreui/scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+const area = new ScrollArea(document.querySelector('.scroll-area'), { visibility: 'auto' })
+```
+
+A track appears only when the content is taller than the viewport, so add items until the list exceeds 16rem.
+
+In React the component creates the viewport and the content wrapper:
+
+```tsx
+import { CScrollArea } from '@coreui/react-scroll-area'
+import '@coreui/scroll-area/styles.css'
+
+<CScrollArea ariaLabel="Recent updates" orientation="vertical" style={{ height: '16rem' }}>
+  <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>
+</CScrollArea>
+```
+
+## Packages
 
 | Package | Entry point | Scroll event | Edge events |
 | --- | --- | --- | --- |
@@ -25,34 +61,55 @@ Run `npm run docs:test` with the Playwright browsers installed to exercise the b
 
 Load `@coreui/scroll-area/styles.css` once. The components create the viewport and content wrapper, then attach the scrollbars in the browser. Do not initialize the same component with the standalone script. See the [interactive vanilla demo](demo/index.html) for styling, RTL and resizing examples.
 
-## Run locally
+## Development
 
-Use Node.js 24.15+ (24.x) or 26+ and npm. From the repository root, run
+Use Node.js 24.15+ (24.x) or 26+ and npm.
 
 ```sh
 npm ci
-npm run build
-```
-
-Open `demo/index.html` directly in a browser. Expand Reports to change the navigation height, drag the table in either direction, add activity and try the RTL and auto-hide controls.
-
-## Verify
-
-```sh
 npx playwright install chromium firefox webkit
+npm run build
 npm run lint
 npm test
 ```
 
-Lint builds the packages, type-checks example consumers and checks formatting. The test command rebuilds all packages and checks the vanilla API, server rendering, hydration and component lifecycles. Set `BROWSERS=chromium,firefox` to select engines. On macOS 14 the WebKit tests use a matching Playwright driver for the frozen browser build. Other systems use the normal Playwright dependency.
+- `demo/index.html` opens directly in a browser after a build.
+- Lint builds the packages, type-checks example consumers and checks formatting.
+- The tests rebuild all packages and check the vanilla API, server rendering, hydration and component lifecycles. Set `BROWSERS=chromium,firefox` to select engines. On macOS 14 the WebKit tests use a matching Playwright driver for the frozen browser build.
+- `npm run docs:dev` serves the JavaScript docs, `npm run dev -w packages/docs-react` the React ones; `packages/docs-vue` and `packages/docs-angular` work the same way.
+- `npm run docs:build` builds the packages, the API tables and the four sites. `npm run docs:preview` serves them at `http://localhost:4173/scroll-area/docs/`, and `npm run docs:test` exercises the built pages. The Angular site compiles a full copy of the adapter; the library package keeps its partial compilation.
 
-## Try the package in another project
+## Data Grid
 
-Run `npm pack -w packages/scroll-area -w packages/react-scroll-area` from the repository root for React. Substitute the corresponding workspace for Vue or Angular. Install both archives together in the consuming project. For example, from a React app in a sibling directory, run
+CoreUI Data Grid handles 100,000+ rows with sorting, filtering, virtualization, column pinning, inline editing and CSV export. It works with CoreUI or on its own: the package has a standalone stylesheet.
 
 ```sh
-npm install ../coreui-scroll-area/coreui-scroll-area-0.1.0.tgz ../coreui-scroll-area/coreui-react-scroll-area-0.1.0.tgz
+npm install @coreui/data-grid
 ```
+
+One commercial license covers JavaScript, React, Vue and Angular.
+
+- [Data Grid](https://coreui.io/data-grid/?src=readme-scroll-area-github)
+- [Documentation](https://coreui.io/data-grid/docs/getting-started/introduction/?src=readme-scroll-area-github)
+
+## Scheduler
+
+CoreUI Scheduler has six views (day, week, month, agenda, resources and timeline) with drag & drop, RFC 5545 recurrence and DST-safe time handling. It works with CoreUI or on its own as well.
+
+```sh
+npm install @coreui/scheduler
+```
+
+One commercial license covers JavaScript, React, Vue and Angular.
+
+- [Scheduler](https://coreui.io/scheduler/?src=readme-scroll-area-github)
+- [Documentation](https://coreui.io/scheduler/docs/getting-started/introduction/?src=readme-scroll-area-github)
+
+## Other CoreUI libraries
+
+- [Input Mask](https://github.com/coreui/coreui-input-mask#readme): headless masks for phone numbers, dates, amounts and other text in a native input. MIT.
+- CoreUI components for [Bootstrap](https://coreui.io/bootstrap/docs/), [React](https://coreui.io/react/docs/getting-started/introduction/), [Vue](https://coreui.io/vue/docs/getting-started/introduction/) and [Angular](https://coreui.io/angular/docs/getting-started/introduction/). MIT, with a commercial PRO edition.
+- [CoreUI Icons](https://coreui.io/icons/): more than 1,500 free icons.
 
 ## License
 

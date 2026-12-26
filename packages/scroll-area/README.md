@@ -132,4 +132,19 @@ Add `sidebar-scroll` to the root and set `data-coreui-orientation="vertical"`.
 
 ## Edge events
 
-Listen on the root for `edgeReached.coreui.scroll-area` and `edgeLeft.coreui.scroll-area`. Read `event.detail.edge` for `top`, `bottom`, `start` or `end`. The events fire once per crossing of `overflowEdgeThreshold`, including layout changes. The first measurement and axes without overflow are silent. Events do not bubble.
+Listen on the root for `edgeReached.coreui.scroll-area` and `edgeLeft.coreui.scroll-area`. Read `event.detail.edge` for `top`, `bottom`, `start` or `end`. The events fire once per crossing of `overflowEdgeThreshold`, including layout changes. The first measurement, a changed orientation, gutter or threshold and axes without overflow are silent. Events do not bubble.
+
+## Documentation
+
+<https://coreui.io/scroll-area/docs/getting-started/introduction/>
+
+## More from CoreUI
+
+- [JavaScript Data Grid](https://coreui.io/data-grid/javascript/?src=readme-scroll-area-npm): 100,000+ rows with sorting, filtering, virtualization, column pinning, inline editing and CSV export. Commercial license.
+- [JavaScript Scheduler](https://coreui.io/scheduler/javascript/?src=readme-scroll-area-npm): six views (day, week, month, agenda, resources and timeline) with drag & drop, RFC 5545 recurrence and DST-safe time handling. Commercial license.
+- [CoreUI for Bootstrap](https://coreui.io/bootstrap/docs/): the component library. MIT, with a commercial PRO edition.
+- [Input Mask](https://github.com/coreui/coreui-input-mask#readme): headless masks for phone numbers, dates, amounts and other text in a native input. MIT.
+
+## License
+
+[MIT](LICENSE)

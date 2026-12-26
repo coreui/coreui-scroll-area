@@ -40,3 +40,18 @@ const area = useTemplateRef<ScrollAreaHandle>('area')
 - Use `minThumbSize` (24 px) and `maxThumbSize` (0 for unlimited) to set length limits. Set `thumbDrag` or `trackClick` to false to turn off either interaction.
 
 Changing options keeps the same instance and viewport. Server rendering produces native scrollable markup. The component attaches the scrollbars in the browser and disposes them on removal.
+
+## Documentation
+
+<https://coreui.io/scroll-area/vue/docs/getting-started/introduction/>
+
+## More from CoreUI
+
+- [Vue Data Grid](https://coreui.io/data-grid/vue/?src=readme-vue-scroll-area-npm): 100,000+ rows with sorting, filtering, virtualization, column pinning, inline editing and CSV export. Commercial license.
+- [Vue Scheduler](https://coreui.io/scheduler/vue/?src=readme-vue-scroll-area-npm): six views (day, week, month, agenda, resources and timeline) with drag & drop, RFC 5545 recurrence and DST-safe time handling. Commercial license.
+- [CoreUI for Vue](https://coreui.io/vue/docs/getting-started/introduction/): the component library. MIT, with a commercial PRO edition.
+- [Input Mask](https://github.com/coreui/coreui-input-mask#readme): headless masks for phone numbers, dates, amounts and other text in a native input. MIT.
+
+## License
+
+[MIT](LICENSE)
