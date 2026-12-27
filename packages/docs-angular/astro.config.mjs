@@ -19,9 +19,6 @@ export default defineConfig({
     resolve: {
       alias: {
         '@api': api,
-        '@coreui/angular-scroll-area': fileURLToPath(
-          new URL('.angular/adapter/index.js', import.meta.url),
-        ),
       },
     },
   },

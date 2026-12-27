@@ -1,7 +1,7 @@
 {
   "name": "@coreui/angular-scroll-area",
   "description": "CoreUI Scroll Area for Angular",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "keywords": [
     "coreui",
     "angular",
@@ -23,25 +23,22 @@
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
-  "files": [
-    "dist"
-  ],
   "publishConfig": {
     "access": "public"
   },
-  "types": "./dist/index.d.ts",
+  "module": "dist/fesm2022/coreui-angular-scroll-area.mjs",
+  "typings": "dist/types/coreui-angular-scroll-area.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./dist/types/coreui-angular-scroll-area.d.ts",
+      "default": "./dist/fesm2022/coreui-angular-scroll-area.mjs"
     }
   },
   "scripts": {
-    "build": "ngc -p tsconfig.json",
-    "prepack": "npm run build"
+    "build": "ng-packagr -p ng-package.json -c tsconfig.json"
   },
   "dependencies": {
-    "@coreui/scroll-area": "0.1.0",
+    "@coreui/scroll-area": "0.1.1",
     "tslib": "^2.9.1"
   },
   "peerDependencies": {

@@ -59,4 +59,4 @@ jobs:
           npx --yes @arethetypeswrong/cli --pack packages/scroll-area --profile esm-only --exclude-entrypoints styles.css browser
           npx --yes @arethetypeswrong/cli --pack packages/react-scroll-area --profile esm-only
           npx --yes @arethetypeswrong/cli --pack packages/vue-scroll-area --profile esm-only
-          npx --yes @arethetypeswrong/cli --pack packages/angular-scroll-area --profile esm-only
+          npx --yes @arethetypeswrong/cli --pack packages/angular-scroll-area/dist --profile esm-only
