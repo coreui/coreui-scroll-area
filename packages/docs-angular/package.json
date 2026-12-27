@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "api": "coreui-docs-api",
-    "dev": "ngc -p tsconfig.adapter.json && astro dev --port 9016",
-    "docs-build": "ngc -p tsconfig.adapter.json && astro build",
+    "dev": "astro dev --port 9016",
+    "docs-build": "astro build",
     "preview": "astro preview --port 9016"
   },
   "dependencies": {

@@ -1,9 +1,0 @@
-{
-  "extends": "../angular-scroll-area/tsconfig.json",
-  "compilerOptions": {
-    "outDir": "./.angular/adapter"
-  },
-  "angularCompilerOptions": {
-    "compilationMode": "full"
-  }
-}

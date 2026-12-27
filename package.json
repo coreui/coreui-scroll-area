@@ -14,7 +14,7 @@
     "docs:preview": "node scripts/docs-preview.mjs",
     "docs:test": "npm run docs:build && node scripts/docs-test.mjs",
     "lint": "npm run build && ngc -p tests/types/tsconfig.json --noEmit && prettier --check .",
-    "release:publish": "npm publish --workspace @coreui/scroll-area && npm publish --workspace @coreui/react-scroll-area && npm publish --workspace @coreui/vue-scroll-area && npm publish --workspace @coreui/angular-scroll-area",
+    "release:publish": "npm run build && npm publish --workspace @coreui/scroll-area && npm publish --workspace @coreui/react-scroll-area && npm publish --workspace @coreui/vue-scroll-area && npm publish ./packages/angular-scroll-area/dist",
     "test": "npm run build && node --test --test-concurrency=1 packages/scroll-area/tests/*.test.mjs tests/*.test.mjs"
   },
   "devDependencies": {
@@ -27,6 +27,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "esbuild": "0.28.2",
+    "ng-packagr": "22.3.0",
     "playwright": "1.66.1",
     "playwright-core-mac14": "npm:playwright-core@1.59.1",
     "prettier": "3.10.3",

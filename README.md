@@ -77,7 +77,7 @@ npm test
 - Lint builds the packages, type-checks example consumers and checks formatting.
 - The tests rebuild all packages and check the vanilla API, server rendering, hydration and component lifecycles. Set `BROWSERS=chromium,firefox` to select engines. On macOS 14 the WebKit tests use a matching Playwright driver for the frozen browser build.
 - `npm run docs:dev` serves the JavaScript docs, `npm run dev -w packages/docs-react` the React ones; `packages/docs-vue` and `packages/docs-angular` work the same way.
-- `npm run docs:build` builds the packages, the API tables and the four sites. `npm run docs:preview` serves them at `http://localhost:4173/scroll-area/docs/`, and `npm run docs:test` exercises the built pages. The Angular site compiles a full copy of the adapter; the library package keeps its partial compilation.
+- `npm run docs:build` builds the packages, the API tables and the four sites. `npm run docs:preview` serves them at `http://localhost:4173/scroll-area/docs/`, and `npm run docs:test` exercises the built pages.
 
 ## Data Grid
 
