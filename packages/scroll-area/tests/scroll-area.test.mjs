@@ -80,6 +80,21 @@ for (const name of engines) {
         assert.deepEqual(state, [0, true, 90, 0, 2, 'auto'])
       })
 
+      await t.test('the script adds ScrollArea to a coreui global that cannot be extended', async () => {
+        await page.goto('about:blank')
+        await page.evaluate(() => {
+          window.coreui = Object.freeze({ Tooltip: 'kept' })
+        })
+        await page.addScriptTag({
+          content: await readFile(new URL('../dist/coreui-scroll-area.min.js', import.meta.url), 'utf8'),
+        })
+        assert.deepEqual(errors.splice(0), [])
+        assert.deepEqual(
+          await page.evaluate(() => [window.coreui.Tooltip, typeof window.coreui.ScrollArea]),
+          ['kept', 'function'],
+        )
+      })
+
       await run('initializes HTML once and preserves list structure', async () => {
         assert.deepEqual(
           await page.evaluate(() => {

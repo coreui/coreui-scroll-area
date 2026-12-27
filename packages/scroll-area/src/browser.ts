@@ -1,8 +1,7 @@
 import { ScrollArea } from './index.js'
 
 const host = window as Window & { coreui?: { ScrollArea?: typeof ScrollArea } }
-const coreui = (host.coreui ??= {})
-coreui.ScrollArea = ScrollArea
+host.coreui = { ...host.coreui, ScrollArea }
 
 function init() {
   for (const root of document.querySelectorAll<HTMLElement>('[data-coreui-scroll-area]')) {
