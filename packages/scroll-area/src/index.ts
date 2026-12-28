@@ -30,6 +30,7 @@ const scrollEndDelay = 600
 export class ScrollArea {
   readonly viewport: HTMLElement
   readonly #root: HTMLElement
+  readonly #tabIndex: string | null
   #bars: Scrollbar[] = []
   #barEvents = new AbortController()
   readonly #observer: ResizeObserver
@@ -65,6 +66,7 @@ export class ScrollArea {
     this.#options = readOptions(root.dataset, options)
     this.#root = root
     this.viewport = viewport
+    this.#tabIndex = viewport.getAttribute('tabindex')
     const { signal } = this.#events
     root.dataset.scrollbarVisibility = this.#options.visibility
     root.dataset.scrollbarGutter = this.#options.scrollbarGutter
@@ -269,7 +271,8 @@ export class ScrollArea {
     ]) {
       this.#root.removeAttribute('data-' + attr)
     }
-    this.viewport.tabIndex = 0
+    if (this.#tabIndex === null) this.viewport.removeAttribute('tabindex')
+    else this.viewport.setAttribute('tabindex', this.#tabIndex)
   }
 
   #mountBars(): void {
@@ -312,7 +315,7 @@ export class ScrollArea {
     root.toggleAttribute('data-scroll-rtl', rtl)
     root.toggleAttribute('data-overflow-x', x)
     root.toggleAttribute('data-overflow-y', y)
-    viewport.tabIndex = x || y ? 0 : -1
+    if (this.#tabIndex === null || this.#tabIndex === '0') viewport.tabIndex = x || y ? 0 : -1
     const changes = mode === 'visual' ? undefined : this.#changes
     for (const bar of this.#bars) bar.measure(rtl, changes, mode === 'reset')
     if (mode === 'update') this.#notify()
