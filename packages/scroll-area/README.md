@@ -110,7 +110,7 @@ The root exposes `data-overflow-x`, `data-overflow-y`, `data-dragging` and `data
 
 ## Keyboard and native fallback
 
-The viewport enters the tab order when it overflows on an enabled axis. The tracks have no tab stop. Keyboard, touch and wheel gestures over the content stay native. Click an empty part of a track to move by a page or drag the thumb to reposition. Forced colors and devices without a fine pointer use system scrollbars.
+With a missing or `0` `tabindex`, the viewport enters the tab order when it overflows on an enabled axis. Any other value stays as you set it. The tracks have no tab stop. Keyboard, touch and wheel gestures over the content stay native. Click an empty part of a track to move by a page or drag the thumb to reposition. Forced colors and devices without a fine pointer use system scrollbars.
 
 ## CoreUI sidebar
 

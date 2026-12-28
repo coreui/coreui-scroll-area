@@ -156,6 +156,34 @@ for (const name of engines) {
         },
       )
 
+      await run('keeps a tabindex other than 0 and restores the original on dispose', async () => {
+        assert.deepEqual(
+          await page.locator('#menu').evaluate((root) => {
+            const Class = window.coreui.ScrollArea
+            Class.getOrCreateInstance(root).dispose()
+            const view = root.firstElementChild
+            return [null, '0', '-1', '3'].map((value) => {
+              if (value === null) view.removeAttribute('tabindex')
+              else view.setAttribute('tabindex', value)
+              const area = new Class(root)
+              const scrollable = view.getAttribute('tabindex')
+              view.firstElementChild.hidden = true
+              area.update()
+              const fits = view.getAttribute('tabindex')
+              view.firstElementChild.hidden = false
+              area.dispose()
+              return [scrollable, fits, view.getAttribute('tabindex')]
+            })
+          }),
+          [
+            ['0', '-1', null],
+            ['0', '-1', '0'],
+            ['-1', '-1', '-1'],
+            ['3', '3', '3'],
+          ],
+        )
+      })
+
       await run('measures collapsed, hidden, resized and growing content', async () => {
         await page.click('#menu summary')
         await page.waitForSelector('#menu:not([data-overflow-y])')
