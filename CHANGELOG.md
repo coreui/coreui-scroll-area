@@ -2,7 +2,7 @@
 
 All notable changes to the CoreUI Scroll Area packages are documented here. The four packages (`@coreui/scroll-area`, `@coreui/react-scroll-area`, `@coreui/vue-scroll-area`, `@coreui/angular-scroll-area`) are versioned and released together.
 
-## Unreleased
+## 0.1.2 (2026-12-28)
 
 - A `tabindex` other than `0` on `.scroll-area-viewport` is left as you set it, and `dispose()` restores the original value.
 
