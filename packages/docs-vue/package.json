@@ -21,6 +21,6 @@
     "vue": "3.5.48"
   },
   "devDependencies": {
-    "@coreui/astro-docs-api-generator": "0.2.4"
+    "@coreui/astro-docs-api-generator": "0.2.5"
   }
 }
