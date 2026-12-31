@@ -1,7 +1,7 @@
 {
   "name": "@coreui/vue-scroll-area",
   "description": "CoreUI Scroll Area for Vue",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "keywords": [
     "coreui",
     "vue",
@@ -41,7 +41,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@coreui/scroll-area": "0.1.2"
+    "@coreui/scroll-area": "0.2.0"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

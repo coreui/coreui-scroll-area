@@ -1,7 +1,7 @@
 {
   "name": "@coreui/angular-scroll-area",
   "description": "CoreUI Scroll Area for Angular",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "keywords": [
     "coreui",
     "angular",
@@ -38,7 +38,7 @@
     "build": "ng-packagr -p ng-package.json -c tsconfig.json"
   },
   "dependencies": {
-    "@coreui/scroll-area": "0.1.2",
+    "@coreui/scroll-area": "0.2.0",
     "tslib": "^2.9.1"
   },
   "peerDependencies": {
