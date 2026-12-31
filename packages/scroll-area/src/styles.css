@@ -29,17 +29,44 @@
   --cui-scroll-area-thumb-color: color-mix(in srgb, currentColor 45%, transparent);
   --cui-scroll-area-thumb-hover-color: color-mix(in srgb, currentColor 70%, transparent);
   --_cui-hit-size: max(14px, calc(var(--cui-scroll-area-size) + 4px));
-  position: relative;
   min-width: 0;
   min-height: 0;
+}
+
+.scroll-area:where(:not([popover])) {
+  position: relative;
+}
+
+.scroll-area:where(:has(> .scroll-area-viewport)) {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
+:where(:is(.scroll-area, [data-coreui-scroll-area]):not(:has(> .scroll-area-viewport))) {
+  overflow: auto;
+}
+
+.scroll-area:is([hidden]:not([hidden='until-found' i]), [popover]:not(:popover-open)) {
+  display: none;
+}
+
+.scroll-area[data-scroll-area] {
+  flex-wrap: nowrap !important;
+  scrollbar-width: none;
+}
+
+.scroll-area[data-scroll-area]::-webkit-scrollbar {
+  display: none;
+}
+
 .scroll-area > .scroll-area-viewport {
+  flex: auto;
+  grid-area: 1 / 1 / -1 / -1;
+  place-self: stretch;
   overflow: auto;
   min-width: 0;
   min-height: 0;
+  max-height: 100%;
 }
 
 .scroll-area > .scroll-area-viewport:focus-visible {

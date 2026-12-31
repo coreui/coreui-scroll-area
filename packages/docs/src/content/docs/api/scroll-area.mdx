@@ -23,7 +23,7 @@ Options passed at creation take precedence over `data-coreui-min-thumb-size`, `d
 
 <Api data={ScrollArea} />
 
-`ScrollArea.getOrCreateInstance()` is a static method. Calling it again leaves the existing options in place. The constructor throws a `TypeError` on duplicate initialization, invalid options or missing wrappers. Calling `dispose()` twice is safe.
+`ScrollArea.getOrCreateInstance()` is a static method. Calling it again leaves the existing options in place. The constructor throws a `TypeError` on duplicate initialization, invalid options, incomplete markup or a root other than a plain `<div>` without markup of its own. It throws before changing the page. Calling `dispose()` twice is safe. See [Write the markup yourself](/getting-started/quickstart/#write-the-markup-yourself).
 
 Use the setters above to update a live area. Use `setThumbSizeLimits(min, max)` when the two new limits would conflict with the old ones. An invalid change leaves the previous setting in place. See [Thumb size and interaction](/getting-started/playground/#thumb-size-and-interaction).
 

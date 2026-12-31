@@ -52,7 +52,7 @@ for (const name of engines) {
         await page.route('https://scroll-area.test/**', async (route) => {
           const path = new URL(route.request().url()).pathname
           if (path === '/') return route.fulfill({ contentType: 'text/html', body: html })
-          if (!['/styles.css', '/index.js', '/options.js', '/scrollbar.js'].includes(path))
+          if (!['/styles.css', '/index.js', '/markup.js', '/options.js', '/scrollbar.js'].includes(path))
             return route.abort()
           await route.fulfill({
             contentType: path.endsWith('.css') ? 'text/css' : 'text/javascript',
@@ -141,7 +141,7 @@ for (const name of engines) {
               [fresh, { overflowEdgeThreshold: '1' }],
               [fresh, { scrollbarGutter: 'auto' }],
               [menu.firstElementChild, {}],
-              [Object.assign(document.createElement('div'), { className: 'scroll-area' }), {}],
+              [menu.querySelector('ul'), {}],
             ].map(([root, options]) => {
               const before = root.outerHTML
               try {
