@@ -82,8 +82,8 @@ Importing the module does not scan the document. Create instances after mounting
 Load the stylesheet before the script. You can also serve both files from `dist/` yourself.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@0.1.2/dist/styles.css">
-<script defer src="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@0.1.2/dist/coreui-scroll-area.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@0.2.0/dist/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@0.2.0/dist/coreui-scroll-area.min.js"></script>
 ```
 
 ```html

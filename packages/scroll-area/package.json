@@ -1,7 +1,7 @@
 {
   "name": "@coreui/scroll-area",
   "description": "Native scrolling with customizable overlay scrollbars",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "keywords": [
     "coreui",
     "custom-scrollbar",

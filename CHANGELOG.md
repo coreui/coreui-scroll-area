@@ -2,7 +2,7 @@
 
 All notable changes to the CoreUI Scroll Area packages are documented here. The four packages (`@coreui/scroll-area`, `@coreui/react-scroll-area`, `@coreui/vue-scroll-area`, `@coreui/angular-scroll-area`) are versioned and released together.
 
-## Unreleased
+## 0.2.0 (2026-12-31)
 
 - **Breaking:** `new ScrollArea(element)` no longer throws a `TypeError` for a plain `<div>` without the `scroll-area` class, the viewport and the content element. It adds the class, builds both elements around the children and keeps focus and the scroll position. `dispose()` puts the children and attributes back. Markup you write yourself works as before. Other elements without that markup, such as lists and elements with a `role`, still throw.
 - `area.content` is the element that holds the scrolled children.
