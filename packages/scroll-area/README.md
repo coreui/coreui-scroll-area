@@ -8,11 +8,41 @@ npm install @coreui/scroll-area
 
 ## Markup
 
-Give the root a constrained height or a bounded flex or grid slot. Inside it, use one direct viewport and one direct content element. The library adds tracks alongside the viewport and leaves the content in place.
+Give a `<div>` a constrained height or a bounded flex or grid slot and put the content inside.
 
 ```html
-<div class="scroll-area" id="updates" style="height: 16rem"
-     data-coreui-scroll-area data-coreui-orientation="vertical">
+<div id="updates" aria-label="Recent updates" style="height: 16rem">
+  <ul>
+    <li>First update</li>
+    <li>Second update</li>
+  </ul>
+</div>
+```
+
+Starting an instance adds the `scroll-area` class and moves the children into two generated elements:
+
+```html
+<div id="updates" class="scroll-area" style="height: 16rem">
+  <div class="scroll-area-viewport" role="group" aria-label="Recent updates">
+    <div class="scroll-area-content">…</div>
+  </div>
+</div>
+```
+
+`aria-label`, `aria-labelledby` and `tabindex` move from the root to the viewport, and a named viewport gets `role="group"`. Focus and the scroll position are kept. `dispose()` removes the generated elements and returns the children and attributes to the root.
+
+Children are no longer direct children of the root, so selectors such as `#updates > p` and a `gap` on the root stop reaching them. Style `.scroll-area-content` instead. Padding on the root stays outside the scrolled area. Put it on `.scroll-area-content` to scroll it with the content.
+
+Add new content to `area.content`. Nodes added directly to the root sit beside the viewport and do not scroll. Call `dispose()` before replacing the contents of the root.
+
+In browsers without `moveBefore()`, such as Safari, an `iframe` inside the root reloads when the instance starts and when it is disposed. Write the markup yourself to avoid it.
+
+### Writing the markup yourself
+
+Write all three elements to keep them in place, for example to make a list the content element. The library then adds only the tracks. The root and the content can be any element.
+
+```html
+<div class="scroll-area" id="updates" style="height: 16rem">
   <div class="scroll-area-viewport" role="group" aria-label="Recent updates" tabindex="0">
     <ul class="scroll-area-content">
       <li>First update</li>
@@ -22,7 +52,17 @@ Give the root a constrained height or a bounded flex or grid slot. Inside it, us
 </div>
 ```
 
-Use a meaningful accessible name on the viewport when the surrounding context does not identify it. Keep native list and table semantics inside the viewport. The example only shows a track when the list exceeds the available height.
+The markup is generated only in a plain `<div>`. A `<ul>`, a `<nav>`, an element with a `role` or an editable element throws a `TypeError`, because extra elements would break its semantics. Put it inside a `<div>` or write the markup yourself.
+
+Use a meaningful accessible name when the surrounding context does not identify the area. A track only appears when the content exceeds the available height.
+
+### Before the script runs
+
+Add `class="scroll-area"` or `data-coreui-scroll-area` to the `<div>` and it scrolls natively until the instance starts and after `dispose()`. A `<div>` with neither gets no styles from the library outside that time. Markup you write yourself needs the class.
+
+### Layout of the root
+
+Load the stylesheet before your own styles. The viewport fills a root laid out as a grid or a flex container. A root with `display: block` also needs a `height`, because `max-height` alone does not limit the viewport there. For an element that toggles between `none` and `block`, such as a dropdown menu, place the area inside it.
 
 ## ES modules
 
@@ -46,6 +86,15 @@ Load the stylesheet before the script. You can also serve both files from `dist/
 <script defer src="https://cdn.jsdelivr.net/npm/@coreui/scroll-area@0.1.2/dist/coreui-scroll-area.min.js"></script>
 ```
 
+```html
+<div data-coreui-scroll-area data-coreui-orientation="vertical" aria-label="Recent updates" style="height: 16rem">
+  <ul>
+    <li>First update</li>
+    <li>Second update</li>
+  </ul>
+</div>
+```
+
 The script initializes elements marked with `data-coreui-scroll-area` once the document is ready. For roots added later use `window.coreui.ScrollArea.getOrCreateInstance(root)`. Choose one entry point per page.
 
 ## Options
@@ -66,11 +115,12 @@ JavaScript options take precedence over attributes. The default `hover` mode sho
 
 ## API
 
-- `new ScrollArea(root, options?)` creates an instance. A duplicate instance, an invalid option, or a missing wrapper throws a `TypeError`.
+- `new ScrollArea(root, options?)` creates an instance. A duplicate instance, an invalid option, incomplete markup or a root that cannot be rebuilt throws a `TypeError` before anything changes.
 - `ScrollArea.getOrCreateInstance(root, options?)` returns the existing instance or creates one. Options apply only on creation.
+- `area.content` holds the scrolled children. Add and remove content there.
 - `area.viewport` is the scrolling element. Use its native `scroll` event, `scrollTop`, `scrollLeft`, `scrollBy()` and `scrollTo()`.
 - `area.update()` measures synchronously. The area watches size changes, edits to text and children, and direction changes through `dir` on the viewport or its ancestors. Call it after external CSS changes the scroll range without a resize or DOM mutation.
-- `area.dispose()` stops observation and interaction, removes generated tracks and restores native scrolling. It is safe to call twice.
+- `area.dispose()` stops observation and interaction, removes the tracks and any generated markup and returns the root to its state before the start. It is safe to call twice.
 - `area.getScrollProgress()` returns logical fractions `{ x, y }` from 0 to 1. An inactive axis returns 0.
 - `area.scrollToEdge('end', 'smooth')` moves one axis. Use `top`, `bottom`, `start` or `end` and an optional native scroll behavior. In RTL, start is on the right.
 

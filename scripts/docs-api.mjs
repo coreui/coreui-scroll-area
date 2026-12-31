@@ -21,6 +21,7 @@ const descriptions = {
     'Show each edge attribute when the remaining distance exceeds this number of pixels. Use a finite, non-negative value.',
   scrollbarGutter:
     'Use `stable` to reserve space for each enabled custom scrollbar, even while hidden. With `overlay`, tracks sit over the content.',
+  content: 'The element that holds the scrolled children. Add and remove content here.',
   viewport: 'The native scrolling element. Use its `scrollTop`, `scrollLeft` and `scrollTo()`.',
   update:
     'Measure immediately, for example after a stylesheet changes the scroll range without a resize or DOM mutation.',
@@ -40,9 +41,11 @@ const descriptions = {
   disableThumbDrag: 'Stop dragging and ignore thumb presses.',
   enableTrackClick: 'Allow clicks on the track to scroll one page.',
   disableTrackClick: 'Ignore track clicks while preserving wheel and touch scrolling.',
-  dispose: 'Disconnect observers, remove generated tracks and restore native scrolling.',
+  dispose:
+    'Disconnect observers, remove the tracks and any generated markup and return the root to its state before the start.',
   getOrCreateInstance: 'Return the existing instance or create one. Options apply only at creation.',
-  constructor: 'Create a scroll area on a root that has a viewport and a content element.',
+  constructor:
+    'Create a scroll area on a plain div or on a root with its own viewport and content element.',
 }
 const scroll = 'Receives the original scroll event from the viewport.'
 const packages = new URL('../packages/', import.meta.url)

@@ -2,6 +2,11 @@
   "name": "ScrollArea",
   "props": [
     {
+      "name": "content",
+      "type": "HTMLElement",
+      "description": "The element that holds the scrolled children. Add and remove content here."
+    },
+    {
       "name": "viewport",
       "type": "HTMLElement",
       "description": "The native scrolling element. Use its `scrollTop`, `scrollLeft` and `scrollTo()`."
@@ -14,7 +19,7 @@
     {
       "name": "constructor",
       "type": "(root: HTMLElement, options?: ScrollAreaOptions) => ScrollArea",
-      "description": "Create a scroll area on a root that has a viewport and a content element."
+      "description": "Create a scroll area on a plain div or on a root with its own viewport and content element."
     },
     {
       "name": "getScrollProgress",
@@ -94,7 +99,7 @@
     {
       "name": "dispose",
       "type": "() => void",
-      "description": "Disconnect observers, remove generated tracks and restore native scrolling."
+      "description": "Disconnect observers, remove the tracks and any generated markup and return the root to its state before the start."
     }
   ]
 }

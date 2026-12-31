@@ -20,13 +20,11 @@ Add the adapter for your framework in the same version, for example `npm install
 ## Usage
 
 ```html
-<div class="scroll-area" style="height: 16rem" data-coreui-scroll-area data-coreui-orientation="vertical">
-  <div class="scroll-area-viewport" role="group" aria-label="Recent updates" tabindex="0">
-    <ul class="scroll-area-content">
-      <li>First update</li>
-      <li>Second update</li>
-    </ul>
-  </div>
+<div id="updates" aria-label="Recent updates" style="height: 16rem">
+  <ul>
+    <li>First update</li>
+    <li>Second update</li>
+  </ul>
 </div>
 ```
 
@@ -34,10 +32,10 @@ Add the adapter for your framework in the same version, for example `npm install
 import { ScrollArea } from '@coreui/scroll-area'
 import '@coreui/scroll-area/styles.css'
 
-const area = new ScrollArea(document.querySelector('.scroll-area'), { visibility: 'auto' })
+const area = new ScrollArea(document.querySelector('#updates'), { visibility: 'auto' })
 ```
 
-A track appears only when the content is taller than the viewport, so add items until the list exceeds 16rem.
+The instance wraps the children of the `<div>` in a viewport and a content element. `dispose()` puts them back. A track appears only when the content is taller than the viewport, so add items until the list exceeds 16rem.
 
 In React the component creates the viewport and the content wrapper:
 

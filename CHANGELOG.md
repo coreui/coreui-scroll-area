@@ -2,6 +2,15 @@
 
 All notable changes to the CoreUI Scroll Area packages are documented here. The four packages (`@coreui/scroll-area`, `@coreui/react-scroll-area`, `@coreui/vue-scroll-area`, `@coreui/angular-scroll-area`) are versioned and released together.
 
+## Unreleased
+
+- **Breaking:** `new ScrollArea(element)` no longer throws a `TypeError` for a plain `<div>` without the `scroll-area` class, the viewport and the content element. It adds the class, builds both elements around the children and keeps focus and the scroll position. `dispose()` puts the children and attributes back. Markup you write yourself works as before. Other elements without that markup, such as lists and elements with a `role`, still throw.
+- `area.content` is the element that holds the scrolled children.
+- `aria-label`, `aria-labelledby` and `tabindex` on the root move to the generated viewport, which gets `role="group"` when named.
+- A `<div>` with the `scroll-area` class or `data-coreui-scroll-area` scrolls natively before the script runs.
+- A root with the `hidden` attribute and a closed popover stay hidden.
+- The viewport fills a root laid out as a flex container or a multi-column grid.
+
 ## 0.1.2 (2026-12-28)
 
 - A `tabindex` other than `0` on `.scroll-area-viewport` is left as you set it, and `dispose()` restores the original value.

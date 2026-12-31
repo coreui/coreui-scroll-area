@@ -1,3 +1,4 @@
+import { prepareMarkup } from './markup.js'
 import {
   isDelay,
   isGutter,
@@ -28,8 +29,10 @@ const instances = new WeakMap<HTMLElement, ScrollArea>()
 const scrollEndDelay = 600
 
 export class ScrollArea {
+  readonly content: HTMLElement
   readonly viewport: HTMLElement
   readonly #root: HTMLElement
+  readonly #restore: () => void
   readonly #tabIndex: string | null
   #bars: Scrollbar[] = []
   #barEvents = new AbortController()
@@ -48,24 +51,15 @@ export class ScrollArea {
   }
 
   constructor(root: HTMLElement, options: ScrollAreaOptions = {}) {
-    if (!root?.classList?.contains('scroll-area') || instances.has(root)) {
-      throw new TypeError('Expected an uninitialized .scroll-area')
+    if (!root?.classList || instances.has(root)) {
+      throw new TypeError('Expected an element without a ScrollArea')
     }
-    const viewport = root.firstElementChild
-    const content = viewport?.firstElementChild
-    if (
-      !viewport?.classList.contains('scroll-area-viewport') ||
-      !content?.classList.contains('scroll-area-content') ||
-      root.childElementCount !== 1 ||
-      viewport.childElementCount !== 1 ||
-      !(viewport instanceof root.ownerDocument.defaultView!.HTMLElement)
-    ) {
-      throw new TypeError('Expected .scroll-area > .scroll-area-viewport > .scroll-area-content')
-    }
-
     this.#options = readOptions(root.dataset, options)
+    const { viewport, content, restore } = prepareMarkup(root)
+    this.#restore = restore
     this.#root = root
     this.viewport = viewport
+    this.content = content
     this.#tabIndex = viewport.getAttribute('tabindex')
     const { signal } = this.#events
     root.dataset.scrollbarVisibility = this.#options.visibility
@@ -273,6 +267,7 @@ export class ScrollArea {
     }
     if (this.#tabIndex === null) this.viewport.removeAttribute('tabindex')
     else this.viewport.setAttribute('tabindex', this.#tabIndex)
+    this.#restore()
   }
 
   #mountBars(): void {
